@@ -1,48 +1,67 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Button } from "../ui/Button";
 import { AppIcon } from "../branding/Icon";
 import { Terminal } from "../Terminal";
+import { Bell, User as UserIcon } from "lucide-react";
+import { WarpLoader } from "../WarpLoader";
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [showWarp, setShowWarp] = useState(false);
 
-  async function handleLogout() {
-    await logout();
-    navigate("/login");
+  function openProfile() {
+    navigate("/me");
+  }
+
+  function openNotifications() {
+    navigate("/notifications");
+  }
+
+  function handleInit() {
+    setShowWarp(true);
+  }
+
+  function goHome() {
+    navigate("/home");
   }
 
   return (
     <div className="app-shell">
       <header className="top-bar">
-        <div className="logo">
+        <button className="logo logo-button" onClick={goHome}>
           <AppIcon size={32} />
-          <div className="logo-text">
-            <span className="pill">SCIFI GRAPH</span>
-            <span>Entropy&apos;s Edge</span>
-          </div>
-        </div>
+          <div className="logo-text-single">ENTROPY&apos;S EDGE &gt; SCIFI GRAPH PROTOCOL</div>
+        </button>
         <div className="button-row">
-          {isAuthenticated && user && <span className="chip">Logged as {user.name}</span>}
           {isAuthenticated && (
-            <Button variant="ghost" onClick={handleLogout}>
-              Sair
-            </Button>
+            <>
+              <button className="icon-button" aria-label="Notificações" onClick={openNotifications}>
+                <Bell size={18} />
+              </button>
+              <button className="icon-button" aria-label="Perfil" onClick={openProfile}>
+                <UserIcon size={18} />
+              </button>
+            </>
           )}
         </div>
       </header>
       <div className="split-shell">
-        <section className="main-view">
-          <div className="content-width">{children}</div>
-        </section>
-        <section className="terminal-pane">
-          <div className="content-width">
-            <Terminal />
-          </div>
-        </section>
+        {!showWarp && (
+          <>
+            <section className="main-view">
+              <div className="content-width">{children}</div>
+            </section>
+            <section className="terminal-pane">
+              <div className="content-width">
+                <Terminal onInit={handleInit} />
+              </div>
+            </section>
+          </>
+        )}
       </div>
+      {showWarp && <WarpLoader onComplete={() => setShowWarp(false)} />}
     </div>
   );
 }

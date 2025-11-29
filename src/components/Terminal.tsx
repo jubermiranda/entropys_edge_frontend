@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import { http } from "../api/client";
 import "./Terminal.css";
 
@@ -7,13 +8,18 @@ type HistoryEntry = {
   output?: string;
 };
 
-const PROMPT = "user@entropy-edge:~$";
+interface TerminalProps {
+  onInit?: () => void;
+}
 
-export function Terminal() {
+export function Terminal({ onInit }: TerminalProps) {
+  const { user } = useAuth();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const promptLabel = "user@entropy-edge:~$";
+  const dynamicPrompt = user ? `${user.name}@entropy-edge:~$` : promptLabel;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -33,7 +39,7 @@ export function Terminal() {
     setBusy(true);
 
     if (command === "help") {
-      appendEntry(command, "help, status, compute, clear");
+      appendEntry(command, "help, status, compute, init, clear");
       setBusy(false);
       return;
     }
@@ -62,6 +68,13 @@ export function Terminal() {
       return;
     }
 
+    if (command === "init") {
+      appendEntry(command, "Initializing warp sequence...");
+      setBusy(false);
+      onInit?.();
+      return;
+    }
+
     appendEntry(command, `command not found: ${command}`);
     setBusy(false);
   }
@@ -78,34 +91,25 @@ export function Terminal() {
 
   return (
     <div className="terminal">
-      <div className="terminal-header">
-        <span className="pill">bash</span>
-        <span className="chip">SCIFI GRAPH</span>
-        <span className="chip status">ONLINE</span>
-      </div>
       <div className="terminal-body">
         {history.map((entry, index) => (
           <div key={`${entry.command}-${index}`} className="terminal-row">
-            <div className="prompt">{PROMPT}</div>
+            <div className="prompt">{dynamicPrompt}</div>
             <div className="command">{entry.command}</div>
-            {entry.output && (
-              <div className="output">
-                {entry.output}
-              </div>
-            )}
+            {entry.output && <div className="output">{entry.output}</div>}
           </div>
         ))}
         <form className="terminal-input-row" onSubmit={handleSubmit}>
-          <span className="prompt">{PROMPT}</span>
+          <span className="prompt">{dynamicPrompt}</span>
           <input
             type="text"
             value={input}
-          onChange={e => setInput(e.target.value)}
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          disabled={busy}
-        />
+            onChange={e => setInput(e.target.value)}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={busy}
+          />
         </form>
         <div ref={endRef} />
       </div>

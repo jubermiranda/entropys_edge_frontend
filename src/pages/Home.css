@@ -38,11 +38,9 @@
 }
 
 .priority-panel {
-  border: 1px solid rgba(239, 68, 68, 0.6);
-  box-shadow:
-    0 0 20px rgba(239, 68, 68, 0.25),
-    0 0 40px rgba(239, 68, 68, 0.15),
-    var(--shadow-glow);
+  border: 1px solid rgba(255, 107, 107, 0.5);
+  background: linear-gradient(180deg, rgba(30, 10, 10, 0.9) 0%, rgba(20, 8, 8, 0.92) 100%);
+  box-shadow: 0 0 25px rgba(255, 99, 99, 0.35), 0 0 60px rgba(255, 0, 0, 0.15), var(--shadow-glow);
   position: relative;
 }
 
@@ -51,10 +49,10 @@
   position: absolute;
   inset: -2px;
   border-radius: var(--radius);
-  background: radial-gradient(circle at 20% 20%, rgba(239, 68, 68, 0.12), transparent 45%),
-    radial-gradient(circle at 80% 0%, rgba(255, 180, 80, 0.12), transparent 40%);
-  filter: blur(10px);
-  opacity: 0.8;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 99, 99, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(255, 180, 80, 0.2), transparent 40%);
+  filter: blur(14px);
+  opacity: 0.9;
   z-index: -1;
 }
 
@@ -63,11 +61,50 @@
 }
 
 @keyframes pulse-glow {
-  0% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.25), 0 0 40px rgba(239, 68, 68, 0.15), var(--shadow-glow); }
-  50% { box-shadow: 0 0 26px rgba(239, 68, 68, 0.35), 0 0 60px rgba(239, 68, 68, 0.2), var(--shadow-glow); }
-  100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.25), 0 0 40px rgba(239, 68, 68, 0.15), var(--shadow-glow); }
+  0% { box-shadow: 0 0 25px rgba(255, 99, 99, 0.35), 0 0 60px rgba(255, 0, 0, 0.15), var(--shadow-glow); }
+  50% { box-shadow: 0 0 30px rgba(255, 120, 120, 0.45), 0 0 70px rgba(255, 50, 50, 0.22), var(--shadow-glow); }
+  100% { box-shadow: 0 0 25px rgba(255, 99, 99, 0.35), 0 0 60px rgba(255, 0, 0, 0.15), var(--shadow-glow); }
 }
 
 .align-end {
   align-items: flex-end;
+}
+
+.priority-copy .log-warning {
+  color: #fca5a5;
+  font-family: "Space Grotesk", monospace;
+  letter-spacing: 0.02em;
+}
+
+.priority-copy .log-info {
+  color: #a5f3fc;
+  font-family: "Space Grotesk", monospace;
+  letter-spacing: 0.02em;
+}
+
+.notification-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.notification-row:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.notification-title {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.notification-body {
+  color: var(--color-muted);
+  font-size: 13px;
 }

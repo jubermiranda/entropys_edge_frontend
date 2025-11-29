@@ -21,16 +21,6 @@ export function HomePage() {
                 <p className="code-line">status: online</p>
               </div>
             </Panel>
-            <Panel className="priority-panel" eyebrow="Missão" title="Chamado Prioritário">
-              <div className="stack">
-                <p className="muted">
-                  O comandante solicitou sua presença urgente. A estabilidade do reator depende das projeções de grafos que só você consegue rodar.
-                </p>
-                <p className="muted">
-                  Embarque agora na missão com <span className="code-line">$init</span> e prepare o terminal para receber os pacotes de minério.
-                </p>
-              </div>
-            </Panel>
           </div>
         </div>
       </div>

@@ -1,0 +1,151 @@
+.warp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.12), transparent 35%),
+    radial-gradient(circle at 80% 10%, rgba(34, 211, 238, 0.12), transparent 30%),
+    #050914;
+  overflow: hidden;
+}
+
+.warp-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 9, 20, 0.8) 0%, rgba(11, 16, 33, 0.95) 100%);
+}
+
+.warp-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 80% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 50% 70%, #fff, transparent);
+  opacity: 0.4;
+  animation: star-shift 1.2s linear infinite;
+}
+
+.warp-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 150px 60px rgba(124, 58, 237, 0.5);
+}
+
+.warp-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: min(720px, 90vw);
+  padding: 24px;
+  text-align: center;
+}
+
+.warp-ship {
+  position: relative;
+  animation: ship-shake 0.25s infinite;
+}
+
+.engine-glow {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 48px;
+  background: #22d3ee;
+  filter: blur(16px);
+  border-radius: 12px;
+  animation: engine-flicker 0.16s infinite alternate;
+}
+
+.warp-text h2 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #22d3ee, #7c3aed);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.warp-text p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.4em;
+  color: #22d3ee;
+}
+
+.warp-progress {
+  width: 100%;
+  max-width: 500px;
+}
+
+.warp-bar {
+  position: relative;
+  height: 12px;
+  background: #0b1021;
+  border: 1px solid #1f2937;
+  overflow: hidden;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.warp-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 1px, transparent 2px);
+  background-size: 10px 100%;
+  pointer-events: none;
+}
+
+.warp-fill {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, #7c3aed, #ec4899, #22d3ee);
+  transition: width 0.12s ease-out;
+}
+
+.warp-tip {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: white;
+  box-shadow: 0 0 12px white;
+}
+
+.warp-metrics {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Space Grotesk", monospace;
+  font-size: 10px;
+  color: #9ca3af;
+}
+
+@keyframes star-shift {
+  from { transform: translateY(0); }
+  to { transform: translateY(10px); }
+}
+
+@keyframes engine-flicker {
+  0%, 100% { opacity: 0.8; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+}
+
+@keyframes ship-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1px, 1px); }
+  50% { transform: translate(-1px, -1px); }
+  75% { transform: translate(1px, -1px); }
+}
