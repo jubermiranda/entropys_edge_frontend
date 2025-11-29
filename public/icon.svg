@@ -1,0 +1,75 @@
+<svg width="200" height="150" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="sphereGradient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 75) rotate(90) scale(30)">
+      <stop stop-color="#EC4899" />
+      <stop offset="1" stop-color="#7C3AED" />
+    </radialGradient>
+    
+    <filter id="glow-cyan" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="glow-red" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <filter id="glow-core" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+         <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Line: Cube to Sphere (Cyan to Purple) -->
+  <path d="M55 90 L100 75" stroke="#22D3EE" stroke-width="4" stroke-linecap="round" opacity="0.8" />
+  
+  <!-- Line: Sphere to Top Node (Purple to Orange) -->
+  <path d="M100 75 L130 35" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+  
+  <!-- Line: Sphere to Red Crystal (Purple to Red - Jagged/Zap) -->
+  <path d="M100 75 L115 95 L125 90 L140 110" stroke="#EF4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M100 75 L140 110" stroke="#EF4444" stroke-width="6" stroke-linecap="round" opacity="0.2" />
+
+  <!-- 1. The Cube (Left) - Green/Cyan -->
+  <g filter="url(#glow-cyan)">
+    <path 
+      d="M35 80 L55 70 L75 80 L75 100 L55 110 L35 100 Z" 
+      stroke="#10B981" 
+      stroke-width="3" 
+      fill="#0B1021" 
+      fill-opacity="0.8"
+    />
+    <path d="M35 80 L55 90 L75 80" stroke="#10B981" stroke-width="2" fill="none"/>
+    <path d="M55 90 L55 110" stroke="#10B981" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- 2. Top Satellite Node - Blue/Cyan -->
+  <circle cx="130" cy="35" r="10" stroke="#22D3EE" stroke-width="3" fill="#0B1021" />
+
+  <!-- 3. The Red Crystal (Bottom Right) - Red/Danger -->
+  <g filter="url(#glow-red)">
+    <path 
+      d="M130 110 L145 100 L160 110 L155 130 L135 130 Z" 
+      stroke="#EF4444" 
+      stroke-width="3" 
+      fill="#0B1021" 
+      fill-opacity="0.6"
+    />
+    <path d="M145 100 L145 115 M160 110 L145 115 M155 130 L145 115 M135 130 L145 115 M130 110 L145 115" stroke="#EF4444" stroke-width="1" />
+  </g>
+
+  <!-- 4. The Central Sphere (Core) - Purple/Pink Gradient -->
+  <circle cx="100" cy="75" r="22" fill="url(#sphereGradient)" filter="url(#glow-core)" />
+  <circle cx="92" cy="68" r="6" fill="white" fill-opacity="0.4" filter="url(#glow-core)" />
+
+</svg>

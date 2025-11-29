@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import logo from "../../assets/react.svg";
+import { AppIcon } from "../branding/Icon";
 
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -7,8 +7,8 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       <main className="main-content">
         <div className="content-width auth-shell">
           <div className="auth-card">
-            <header style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-              <img src={logo} alt="logo" width={28} height={28} />
+            <header className="auth-header">
+              <AppIcon size={36} />
               <div>
                 <p className="eyebrow" style={{ margin: 0 }}>
                   Entropy&apos;s Edge
