@@ -6,6 +6,7 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Panel } from "../components/ui/Panel";
 import { AuthShell } from "../components/layouts/AuthShell";
+import { z } from "zod";
 
 export function SignupPage() {
   const { signup } = useAuth();
@@ -17,15 +18,40 @@ export function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const schema = z
+    .object({
+      name: z
+        .string()
+        .min(2, "Nome muito curto")
+        .max(50, "Nome muito longo")
+        .regex(/^[A-Za-z0-9 .-]+$/, "Use apenas letras, números, ponto ou traço"),
+      email: z.string().email("Email inválido"),
+      password: z
+        .string()
+        .min(8, "A senha deve ter pelo menos 8 caracteres")
+        .regex(/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])/, "Senha fraca: use maiúscula, minúscula, número e símbolo"),
+      passwordConfirmation: z.string(),
+    })
+    .refine(({ password, passwordConfirmation }) => password === passwordConfirmation, {
+      message: "As senhas não conferem",
+      path: [ "passwordConfirmation" ],
+    });
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setIsSubmitting(true);
     setError(null);
     try {
+      const payload = schema.parse({ name, email, password, passwordConfirmation });
       await signup(name, email, password, passwordConfirmation);
       navigate("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao registrar");
+      if (err instanceof z.ZodError) {
+        const msg = err.errors.map(issue => issue.message).join("; ");
+        setError(msg || "Dados inválidos");
+      } else {
+        setError(err instanceof Error ? err.message : "Erro ao registrar");
+      }
     } finally {
       setIsSubmitting(false);
     }

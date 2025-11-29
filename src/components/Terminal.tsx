@@ -100,13 +100,12 @@ export function Terminal() {
           <input
             type="text"
             value={input}
-            onChange={e => setInput(e.target.value)}
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            disabled={busy}
-            placeholder="type a command and press enter"
-          />
+          onChange={e => setInput(e.target.value)}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          disabled={busy}
+        />
         </form>
         <div ref={endRef} />
       </div>
