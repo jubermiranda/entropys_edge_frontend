@@ -1,0 +1,71 @@
+.terminal {
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), var(--shadow-glow);
+  display: flex;
+  flex-direction: column;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(120deg, rgba(124, 58, 237, 0.12), rgba(34, 211, 238, 0.08));
+}
+
+.terminal-body {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  font-family: "Space Grotesk", monospace;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.terminal-row {
+  margin-bottom: 8px;
+}
+
+.terminal-row .prompt,
+.terminal-input-row .prompt {
+  color: var(--color-secondary);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.terminal-row .command {
+  color: var(--color-text);
+  margin-left: 0;
+}
+
+.terminal-row .output {
+  color: var(--color-muted);
+  margin-left: calc(12ch);
+  margin-top: 2px;
+}
+
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.terminal-input-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  font-family: "Space Grotesk", monospace;
+  font-size: 14px;
+  outline: none;
+  padding: 6px 0;
+}
+
+.terminal-input-row input::placeholder {
+  color: var(--color-muted);
+}

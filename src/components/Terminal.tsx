@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { http } from "../api/client";
+import "./Terminal.css";
 
 type HistoryEntry = {
   command: string;

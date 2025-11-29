@@ -1,4 +1,5 @@
 import { AppIcon } from "./Icon";
+import "./NeonBanner.css";
 
 interface NeonBannerProps {
   className?: string;
