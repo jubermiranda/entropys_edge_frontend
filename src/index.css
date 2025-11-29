@@ -190,6 +190,11 @@ label.field input:focus {
   font-size: 14px;
 }
 
+.error-text {
+  color: #fca5a5;
+  font-size: 12px;
+}
+
 .success-banner {
   border: 1px solid rgba(16, 185, 129, 0.5);
   background: rgba(16, 185, 129, 0.12);
@@ -206,7 +211,7 @@ label.field input:focus {
 }
 
 .auth-card {
-  width: min(420px, 100%);
+  width: min(520px, 100%);
 }
 
 .auth-form {

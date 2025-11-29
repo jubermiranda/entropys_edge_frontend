@@ -32,16 +32,6 @@ function resolveAuthPayload(payload: unknown): { user?: User; accessToken?: stri
   return { user: { id: user.id, email: user.email, name: user.name }, accessToken };
 }
 
-function parseMessage(payload: unknown, fallback: string) {
-  if (typeof payload === "string") return payload;
-  if (isRecord(payload)) {
-    const { message, error } = payload;
-    if (typeof message === "string") return message;
-    if (typeof error === "string") return error;
-  }
-  return fallback;
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -126,7 +116,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const response = await http.post("/login", { email, password });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(parseMessage(body, "Login failed"));
+        if (response.status === 401) {
+          throw new Error("Senha incorreta");
+        }
+        throw new Error("Erro no servidor");
       }
       applyAuthPayload(resolveAuthPayload(body));
     },
@@ -140,7 +133,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(parseMessage(body, "Signup failed"));
+        if (response.status === 422) {
+          throw new Error("Usuário já existe");
+        }
+        throw new Error("Erro no servidor");
       }
       applyAuthPayload(resolveAuthPayload(body));
     },

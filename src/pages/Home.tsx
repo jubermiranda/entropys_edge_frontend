@@ -1,11 +1,10 @@
 import { useAuth } from "../context/AuthContext";
 import { Panel } from "../components/ui/Panel";
-import { Button } from "../components/ui/Button";
 import { NeonBanner } from "../components/branding/NeonBanner";
 import "./Home.css";
 
 export function HomePage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   return (
     <div className="home-shell">

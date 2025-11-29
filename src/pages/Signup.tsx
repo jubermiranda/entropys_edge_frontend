@@ -17,6 +17,7 @@ export function SignupPage() {
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const schema = z
     .object({
@@ -24,7 +25,7 @@ export function SignupPage() {
         .string()
         .min(2, "Nome muito curto")
         .max(50, "Nome muito longo")
-        .regex(/^[A-Za-z0-9 .-]+$/, "Use apenas letras, números, ponto ou traço"),
+        .regex(/^[A-Za-z][A-Za-z0-9.-]*$/, "Comece com letra e use apenas letras, números, ponto ou traço (sem espaços)"),
       email: z.string().email("Email inválido"),
       password: z
         .string()
@@ -37,18 +38,37 @@ export function SignupPage() {
       path: [ "passwordConfirmation" ],
     });
 
+  function validateFields(values: { name: string; email: string; password: string; passwordConfirmation: string }) {
+    const result = schema.safeParse(values);
+    const grouped: Record<string, string> = {};
+    if (!result.success) {
+      result.error.issues.forEach(issue => {
+        const key = issue.path[0]?.toString() || "form";
+        if (!grouped[key]) grouped[key] = issue.message;
+      });
+    }
+    setFieldErrors(grouped);
+    return result.success;
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setIsSubmitting(true);
     setError(null);
+    setFieldErrors({});
     try {
-      const payload = schema.parse({ name, email, password, passwordConfirmation });
+      const ok = validateFields({ name, email, password, passwordConfirmation });
+      if (!ok) {
+        setError("Dados inválidos");
+        return;
+      }
+
       await signup(name, email, password, passwordConfirmation);
       navigate("/");
     } catch (err) {
       if (err instanceof z.ZodError) {
-        const msg = err.errors.map(issue => issue.message).join("; ");
-        setError(msg || "Dados inválidos");
+        validateFields({ name, email, password, passwordConfirmation });
+        setError("Dados inválidos");
       } else {
         setError(err instanceof Error ? err.message : "Erro ao registrar");
       }
@@ -65,33 +85,53 @@ export function SignupPage() {
           <Input
             label="Nome"
             value={name}
-            onChange={e => setName(e.target.value)}
+            onChange={e => {
+              const value = e.target.value;
+              setName(value);
+              validateFields({ name: value, email, password, passwordConfirmation });
+            }}
             required
             autoComplete="name"
+            error={fieldErrors.name}
           />
           <Input
             label="Email"
             type="email"
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={e => {
+              const value = e.target.value;
+              setEmail(value);
+              validateFields({ name, email: value, password, passwordConfirmation });
+            }}
             required
             autoComplete="email"
+            error={fieldErrors.email}
           />
           <Input
             label="Senha"
             type="password"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={e => {
+              const value = e.target.value;
+              setPassword(value);
+              validateFields({ name, email, password: value, passwordConfirmation });
+            }}
             required
             autoComplete="new-password"
+            error={fieldErrors.password}
           />
           <Input
             label="Confirmar senha"
             type="password"
             value={passwordConfirmation}
-            onChange={e => setPasswordConfirmation(e.target.value)}
+            onChange={e => {
+              const value = e.target.value;
+              setPasswordConfirmation(value);
+              validateFields({ name, email, password, passwordConfirmation: value });
+            }}
             required
             autoComplete="new-password"
+            error={fieldErrors.passwordConfirmation}
           />
           {error && <div className="error-banner">{error}</div>}
           <Button type="submit" disabled={isSubmitting}>
