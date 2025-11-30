@@ -9,6 +9,7 @@ type Notification = {
   title: string;
   body?: string;
   viewed: boolean;
+  notification_type?: string;
   created_at: string;
 };
 
@@ -45,14 +46,14 @@ export function NotificationsPage() {
                 {notifications.map(n => (
                   <div
                     key={n.id}
-                    className="notification-row"
+                    className={`notification-row ${n.notification_type || "std"}`}
                     onClick={() => navigate(`/notifications/${n.id}`)}
                   >
                     <div>
                       <div className="notification-title">{n.title}</div>
                       {n.body && <div className="notification-body">{n.body}</div>}
                     </div>
-                    {!n.viewed && <span className="pill">NOVO</span>}
+                    {!n.viewed && <span className="notification-pill-new">NOVO</span>}
                   </div>
                 ))}
                 {notifications.length === 0 && !error && <p className="muted small">Nenhuma notificação.</p>}

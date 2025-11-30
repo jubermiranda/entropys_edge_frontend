@@ -3,12 +3,14 @@ import { useParams } from "react-router-dom";
 import { http } from "../api/client";
 import { Panel } from "../components/ui/Panel";
 import "./Home.css";
+import { useNotifications } from "../context/NotificationsContext";
 
 type Notification = {
   id: number;
   title: string;
   body?: string;
   viewed: boolean;
+  notification_type?: string;
   created_at: string;
 };
 
@@ -16,6 +18,7 @@ export function NotificationDetailPage() {
   const { id } = useParams();
   const [notification, setNotification] = useState<Notification | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { markViewed } = useNotifications();
 
   useEffect(() => {
     (async () => {
@@ -26,6 +29,7 @@ export function NotificationDetailPage() {
         if (res.ok && data) {
           setNotification(data);
           await http.patch(`/notifications/${id}/viewed`);
+          markViewed();
         } else {
           setError("Não foi possível carregar a notificação");
         }
@@ -41,11 +45,15 @@ export function NotificationDetailPage() {
       <div className="neon-frame">
         <div className="neon-frame-inner">
           <div className="neon-frame-content">
-            <Panel eyebrow="Central" title={notification?.title || "Notificação"}>
+            <Panel
+              eyebrow="Central"
+              title={notification?.title || "Notificação"}
+              className={notification ? `notification-detail ${notification.notification_type || "std"}` : undefined}
+            >
               {error && <div className="error-banner">{error}</div>}
               {!error && notification && (
                 <div className="stack">
-                  {notification.body && <p className="muted">{notification.body}</p>}
+                  {notification.body && <pre className="notification-body detail">{notification.body}</pre>}
                   <span className="chip">{notification.viewed ? "Visualizada" : "Pendente"}</span>
                 </div>
               )}
