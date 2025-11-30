@@ -48,7 +48,8 @@ export class LabLocation extends BaseLocation {
       }
       return {
         success: true,
-        terminalOutput: `[LAB] ${target} validado.\n  status: estável\n  nota: leitura simulada para missão.`,
+        terminalOutput: `[LAB] ${target} validado. carregando visualizador...`,
+        view: { type: "inspect", payload: { id: target } },
       };
     }
 

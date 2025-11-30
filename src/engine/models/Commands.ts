@@ -9,5 +9,6 @@ export interface CommandResult {
   terminalOutput?: string;
   newState?: Record<string, unknown>;
   outcome?: "win" | "lose";
-   action?: { type: "mine" };
+  action?: { type: "mine" };
+  view?: { type: "inspect"; payload: any };
 }

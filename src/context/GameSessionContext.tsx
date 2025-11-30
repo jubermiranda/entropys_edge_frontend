@@ -21,6 +21,8 @@ interface GameSessionContextValue {
   startMining: () => void;
   completeMining: (outcome: "success" | "failure", sampleId?: string) => void;
   addDialogue: (location: LocationName, line: string) => void;
+  inspectView?: { id: string };
+  setInspectView: (payload?: { id: string }) => void;
   handleGameCommand: (input: string) => CommandResult;
 }
 
@@ -67,6 +69,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
   const [dialogues, setDialogues] = useState<Record<LocationName, string[]>>(cloneDialogues());
   const [miningActive, setMiningActive] = useState(false);
+  const [inspectView, setInspectView] = useState<{ id: string } | undefined>(undefined);
 
   const startGameSequence = () => {
     engineRef.current = new GameEngine();
@@ -95,6 +98,9 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     }
     if (result.action?.type === "mine") {
       setMiningActive(true);
+    }
+    if (result.view?.type === "inspect") {
+      setInspectView({ id: result.view.payload.id });
     }
     return result;
   };
@@ -177,9 +183,11 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       startMining,
       completeMining,
       addDialogue,
+      inspectView,
+      setInspectView,
       handleGameCommand,
     }),
-    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome, dialogues, miningActive],
+    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome, dialogues, miningActive, inspectView],
   );
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;

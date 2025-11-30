@@ -8,6 +8,7 @@ import { EndGameDecide } from "./animations/endgame/EndGameDecide";
 import { GameWin } from "./animations/endgame/GameWin";
 import { GameOver } from "./animations/endgame/GameOver";
 import { SurfaceMining } from "./animations/mining/SurfaceMining";
+import { InspectGraph } from "./animations/inspect/InspectGraph";
 
 export function GameView() {
   const {
@@ -16,6 +17,8 @@ export function GameView() {
     pendingOutcome,
     endgameDeciding,
     miningActive,
+    inspectView,
+    setInspectView,
     completeEndgame,
     resetEndgame,
     completeMining,
@@ -34,7 +37,11 @@ export function GameView() {
       case "SURFACE":
         return <SurfaceView />;
       case "LAB":
-        return <LabView />;
+        return inspectView ? (
+          <InspectGraph sampleId={inspectView.id} onClose={() => setInspectView(undefined)} />
+        ) : (
+          <LabView />
+        );
       default:
         return null;
     }

@@ -8,7 +8,7 @@ export function LabView() {
   const hasBatches = (state.batches ?? []).length > 0;
 
   const defaultLine = hasBatches
-    ? "Temos algumas amostras no sistema. Inspecione e garanta algo promissor antes de levar à Capitã."
+    ? "Temos amostras no sistema. Inspecione o inventário ou volte à superfície para coletar mais."
     : "Parece que não temos nenhuma amostra ainda pra começarmos. Vá à superfície falar com a comandante!";
 
   const queue = dialogues.LAB ?? [];
