@@ -18,9 +18,15 @@ export abstract class BaseLocation {
       return { success: true, terminalOutput: this.help() };
     }
     if (ctx.name === "status") {
+      if (ctx.args.includes("-h") || ctx.args.includes("--help")) {
+        return { success: true, terminalOutput: "status: show current location and system state" };
+      }
       return { success: true, terminalOutput: `[SYS] Location: ${state.currentLocation}` };
     }
     if (ctx.name === "goto") {
+      if (ctx.args.includes("-h") || ctx.args.includes("--help")) {
+        return { success: true, terminalOutput: this.gotoHelp() };
+      }
       const target = ctx.args[0]?.toUpperCase() as LocationName | undefined;
       if (target && target !== state.currentLocation) {
         return {
@@ -38,6 +44,25 @@ export abstract class BaseLocation {
   protected abstract processLocal(ctx: CommandContext, state: GameState): CommandResult;
 
   protected help(): string {
-    return "help, status, goto <bridge|surface|lab>";
+    return [
+      "Available commands:",
+      "  help                     show this help",
+      "  status [-h]              show current location",
+      "  goto [location] [-h]     move to a location",
+      "    locations:",
+      "      bridge",
+      "      surface",
+      "      lab",
+    ].join("\n");
+  }
+
+  protected gotoHelp(): string {
+    return [
+      "goto [location]",
+      "  location options:",
+      "    bridge",
+      "    surface",
+      "    lab",
+    ].join("\n");
   }
 }

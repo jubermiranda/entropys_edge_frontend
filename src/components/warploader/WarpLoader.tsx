@@ -11,15 +11,16 @@ export function WarpLoader({ onComplete }: WarpLoaderProps) {
   useEffect(() => {
     let current = 0;
     const timer = setInterval(() => {
-      const jitter = Math.random() * 2;
-      const boost = Math.random() > 0.85 ? Math.random() * 6 : 0;
+      // TODO: restore slower cadence after tests
+      const jitter = Math.random() * 5;
+      const boost = Math.random() > 0.7 ? Math.random() * 10 : 0;
       current = Math.min(100, current + jitter + boost);
       setProgress(prev => Math.max(prev, current));
       if (current >= 100) {
         clearInterval(timer);
-        setTimeout(() => onComplete?.(), 900);
+        setTimeout(() => onComplete?.(), 300);
       }
-    }, 160);
+    }, 80);
     return () => clearInterval(timer);
   }, [onComplete]);
 
