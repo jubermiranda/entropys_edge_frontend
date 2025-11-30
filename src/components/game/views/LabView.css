@@ -1,0 +1,83 @@
+.lab-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 100%;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lab-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 8, 14, 0) 0%, rgba(5, 8, 14, 0.75) 75%, rgba(5, 8, 14, 0.9) 100%);
+  pointer-events: none;
+}
+
+.lab-scientist {
+  position: absolute;
+  right: 18px;
+  bottom: 8px;
+  height: 78%;
+  max-height: 720px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.5));
+  z-index: 1;
+}
+
+.lab-dialogue {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  max-width: 540px;
+  text-align: left;
+  border: 1px solid rgba(124, 58, 237, 0.6);
+  background: rgba(5, 9, 20, 0.82);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #e5e7eb;
+  box-shadow: 0 0 24px rgba(124, 58, 237, 0.35);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  z-index: 2;
+}
+
+.lab-dialogue.dialogue-idle {
+  cursor: default;
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow: 0 0 14px rgba(124, 58, 237, 0.2);
+}
+
+.lab-dialogue:hover {
+  transform: translateY(-2px);
+  border-color: rgba(34, 211, 238, 0.8);
+  box-shadow: 0 0 26px rgba(34, 211, 238, 0.3);
+}
+
+.dialogue-meta {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #a5b4fc;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.dialogue-line {
+  margin: 0;
+  line-height: 1.45;
+  font-size: 15px;
+}
+
+.dialogue-next {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #c084fc;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

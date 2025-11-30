@@ -29,6 +29,12 @@
   transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
+.bridge-dialogue.dialogue-idle {
+  cursor: default;
+  border-color: rgba(124, 58, 237, 0.3);
+  box-shadow: 0 0 14px rgba(124, 58, 237, 0.2);
+}
+
 .bridge-dialogue:hover {
   transform: translateY(-2px);
   border-color: rgba(34, 211, 238, 0.8);
@@ -66,6 +72,7 @@
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 0 18px rgba(124, 58, 237, 0.6));
+  z-index: 3;
 }
 
 .bridge-overlay {
