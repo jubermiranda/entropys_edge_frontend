@@ -56,11 +56,7 @@ export abstract class BaseLocation {
       "Available commands:",
       "  help                     show this help",
       "  status [-h]              show current location",
-      "  goto [location] [-h]     move to a location",
-      "    locations:",
-      "      bridge",
-      "      surface",
-      "      lab",
+      "  goto [location] [-h]     move to: bridge | surface | lab",
     ].join("\n");
   }
 

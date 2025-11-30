@@ -29,7 +29,7 @@ export function SurfaceMining({ onComplete }: SurfaceMiningProps) {
       if (current > 80 && current < 90) pushLog("Captando assinatura isotópica...");
       if (current >= 100) {
         window.clearInterval(timer);
-        const success = Math.random() > 0.5; // placeholder
+        const success = Math.random() < 0.75; // placeholder 75% sucesso
         if (success) {
           const id = `ore_${Math.floor(Math.random() * 9000 + 1000)}`;
           setSampleId(id);
