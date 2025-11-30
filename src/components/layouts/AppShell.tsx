@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../context/NotificationsContext";
+import { useGameSession } from "../../context/GameSessionContext";
 import { AppIcon } from "../branding/Icon";
 import { Terminal } from "../terminal/Terminal";
 import { Bell, User as UserIcon } from "lucide-react";
@@ -11,6 +12,7 @@ import { GameView } from "../game/GameView";
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
+  const { isActive: gameActive } = useGameSession();
   const navigate = useNavigate();
   const [showWarp, setShowWarp] = useState(false);
   const [showGame, setShowGame] = useState(false);
@@ -78,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <>
             <section className="main-view">
               <div className="content-width">
-                {showGame ? <GameView /> : children}
+      {showGame || gameActive ? <GameView /> : children}
               </div>
             </section>
             <section className="terminal-pane">

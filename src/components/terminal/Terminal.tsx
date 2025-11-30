@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { http } from "../../api/client";
 import "./Terminal.css";
+import { useGameSession } from "../../context/GameSessionContext";
 
 type HistoryEntry = {
   command: string;
@@ -16,6 +17,7 @@ interface TerminalProps {
 
 export function Terminal({ onInit }: TerminalProps) {
   const { user } = useAuth();
+  const { initGame, handleGameCommand, isActive: gameActive } = useGameSession();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(!terminalBooted);
@@ -95,44 +97,55 @@ export function Terminal({ onInit }: TerminalProps) {
     setInput("");
     setBusy(true);
 
-    if (command === "help") {
-      appendEntry(command, "help, status, compute, init, clear");
-      setBusy(false);
-      return;
-    }
-
-    if (command === "status") {
-      appendEntry(command, "Systems nominal. Ready to process graph payloads.");
-      setBusy(false);
-      return;
-    }
-
-    if (command === "compute") {
-      try {
-        const response = await http.get("/compute");
-        const data = await response.json();
-        if (response.ok && typeof data?.value === "number") {
-          appendEntry(command, `Result: ${data.value}`);
-        } else {
-          appendEntry(command, "Compute failed.");
-        }
-      } catch (error) {
-        console.error(error);
-        appendEntry(command, "Network error.");
-      } finally {
+    if (!gameActive) {
+      if (command === "help") {
+        appendEntry(command, "help, status, compute, init, clear");
         setBusy(false);
+        return;
       }
-      return;
-    }
 
-    if (command === "init") {
-      appendEntry(command, "Initializing warp sequence...");
+      if (command === "status") {
+        appendEntry(command, "Systems nominal. Ready to process graph payloads.");
+        setBusy(false);
+        return;
+      }
+
+      if (command === "compute") {
+        try {
+          const response = await http.get("/compute");
+          const data = await response.json();
+          if (response.ok && typeof data?.value === "number") {
+            appendEntry(command, `Result: ${data.value}`);
+          } else {
+            appendEntry(command, "Compute failed.");
+          }
+        } catch (error) {
+          console.error(error);
+          appendEntry(command, "Network error.");
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
+
+      if (command === "init") {
+        appendEntry(command, "Initializing warp sequence...");
+        setBusy(false);
+        onInit?.();
+        initGame();
+        return;
+      }
+
+      appendEntry(command, `command not found: ${command}`);
       setBusy(false);
-      onInit?.();
       return;
     }
 
-    appendEntry(command, `command not found: ${command}`);
+    // game mode
+    const result = handleGameCommand(command);
+    if (result.terminalOutput) {
+      appendEntry(command, result.terminalOutput);
+    }
     setBusy(false);
   }
 

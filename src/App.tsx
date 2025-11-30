@@ -10,6 +10,7 @@ import { ProfilePage } from "./pages/Profile";
 import { NotificationsPage } from "./pages/notifications/Index";
 import { NotificationDetailPage } from "./pages/notifications/Notification";
 import { NotificationsProvider } from "./context/NotificationsContext";
+import { GameSessionProvider } from "./context/GameSessionContext";
 
 function App() {
   return (
@@ -22,9 +23,11 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsProvider>
-                    <AppShell>
-                      <HomePage />
-                    </AppShell>
+                    <GameSessionProvider>
+                      <AppShell>
+                        <HomePage />
+                      </AppShell>
+                    </GameSessionProvider>
                   </NotificationsProvider>
                 </ProtectedRoute>
               }
@@ -34,9 +37,11 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsProvider>
-                    <AppShell>
-                      <ProfilePage />
-                    </AppShell>
+                    <GameSessionProvider>
+                      <AppShell>
+                        <ProfilePage />
+                      </AppShell>
+                    </GameSessionProvider>
                   </NotificationsProvider>
                 </ProtectedRoute>
               }
@@ -46,9 +51,11 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsProvider>
-                    <AppShell>
-                      <HomePage />
-                    </AppShell>
+                    <GameSessionProvider>
+                      <AppShell>
+                        <HomePage />
+                      </AppShell>
+                    </GameSessionProvider>
                   </NotificationsProvider>
                 </ProtectedRoute>
               }
@@ -58,9 +65,11 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsProvider>
-                    <AppShell>
-                      <NotificationsPage />
-                    </AppShell>
+                    <GameSessionProvider>
+                      <AppShell>
+                        <NotificationsPage />
+                      </AppShell>
+                    </GameSessionProvider>
                   </NotificationsProvider>
                 </ProtectedRoute>
               }
@@ -70,9 +79,11 @@ function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsProvider>
-                    <AppShell>
-                      <NotificationDetailPage />
-                    </AppShell>
+                    <GameSessionProvider>
+                      <AppShell>
+                        <NotificationDetailPage />
+                      </AppShell>
+                    </GameSessionProvider>
                   </NotificationsProvider>
                 </ProtectedRoute>
               }
