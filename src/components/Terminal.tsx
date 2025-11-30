@@ -18,6 +18,7 @@ export function Terminal({ onInit }: TerminalProps) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const promptLabel = "user@entropy-edge:~$";
   const dynamicPrompt = user ? `${user.name}@entropy-edge:~$` : promptLabel;
 
@@ -89,8 +90,12 @@ export function Terminal({ onInit }: TerminalProps) {
     await runCommand(input);
   }
 
+  function focusInput() {
+    inputRef.current?.focus();
+  }
+
   return (
-    <div className="terminal">
+    <div className="terminal" onClick={focusInput}>
       <div className="terminal-body">
         {history.map((entry, index) => (
           <div key={`${entry.command}-${index}`} className="terminal-row">
@@ -109,6 +114,7 @@ export function Terminal({ onInit }: TerminalProps) {
             autoCorrect="off"
             spellCheck={false}
             disabled={busy}
+            ref={inputRef}
           />
         </form>
         <div ref={endRef} />
