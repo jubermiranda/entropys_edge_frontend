@@ -38,10 +38,14 @@ export function ProfilePage() {
                 <Input label="Nome" value={name} onChange={e => handleChangeName(e.target.value)} />
                 <Input label="Email" type="email" value={email} onChange={e => handleChangeEmail(e.target.value)} />
                 {message && <div className="success-banner">{message}</div>}
-                <div className="button-row">
-                  <Button type="button" disabled={!dirty} onClick={handleSave}>
-                    Salvar
-                  </Button>
+                <div className="button-row" style={{ justifyContent: "flex-start", gap: 12 }}>
+                  {dirty && (
+                    <Button type="button" onClick={handleSave}>
+                      Salvar
+                    </Button>
+                  )}
+                </div>
+                <div className="button-row" style={{ justifyContent: "flex-start" }}>
                   <Button type="button" variant="ghost" onClick={logout}>
                     Sair
                   </Button>
