@@ -46,6 +46,7 @@
   color: var(--color-muted);
   margin-left: calc(12ch);
   margin-top: 2px;
+  white-space: pre-wrap;
 }
 
 .terminal-input-row {

@@ -330,9 +330,9 @@ label.field input:focus {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
-  gap: 16px;
-  padding: 20px;
+  grid-template-rows: 1fr;
+  gap: 0;
+  padding: 0;
 }
 
 .main-view,
@@ -345,12 +345,52 @@ label.field input:focus {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  width: 100%;
 }
 
 .main-view .content-width,
 .terminal-pane .content-width {
   height: 100%;
   overflow: auto;
+}
+
+.game-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.terminal-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30vh;
+  max-height: 320px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), var(--shadow-glow);
+  transition: transform 0.2s ease;
+  padding-top: 32px;
+}
+
+.terminal-overlay.collapsed {
+  transform: translateY(calc(100% - 32px));
+}
+
+.terminal-toggle {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .auth-header {

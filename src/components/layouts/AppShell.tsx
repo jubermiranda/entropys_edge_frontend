@@ -17,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [showWarp, setShowWarp] = useState(false);
   const [showGame, setShowGame] = useState(false);
   const [hideShell, setHideShell] = useState(false);
+  const [terminalCollapsed, setTerminalCollapsed] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -80,14 +81,33 @@ export function AppShell({ children }: { children: ReactNode }) {
           <>
             <section className="main-view">
               <div className="content-width">
-      {showGame || gameActive ? <GameView /> : children}
+                {showGame || gameActive ? (
+                  <div className="game-stage">
+                    <GameView />
+                    <div className={`terminal-overlay ${terminalCollapsed ? "collapsed" : ""}`}>
+                      <button
+                        className="terminal-toggle"
+                        onClick={() => setTerminalCollapsed(prev => !prev)}
+                        aria-label="Toggle terminal"
+                        type="button"
+                      >
+                        {terminalCollapsed ? "▲ Terminal" : "▼ Terminal"}
+                      </button>
+                      <Terminal onInit={handleInit} />
+                    </div>
+                  </div>
+                ) : (
+                  children
+                )}
               </div>
             </section>
-            <section className="terminal-pane">
-              <div className="content-width">
-                <Terminal onInit={handleInit} />
-              </div>
-            </section>
+            {!showGame && !gameActive && (
+              <section className="terminal-pane">
+                <div className="content-width">
+                  <Terminal onInit={handleInit} />
+                </div>
+              </section>
+            )}
           </>
         )}
       </div>
