@@ -1,0 +1,11 @@
+export interface CommandContext {
+  raw: string;
+  name: string;
+  args: string[];
+}
+
+export interface CommandResult {
+  success: boolean;
+  terminalOutput?: string;
+  newState?: Record<string, unknown>;
+}
