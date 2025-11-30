@@ -6,6 +6,7 @@ export interface GameState {
   viewMode: ViewMode;
   viewData?: unknown;
   inventory: unknown[];
+  pendingAuthorizationId?: string;
   flags: {
     shipStatusVisible: boolean;
     labStatusVisible: boolean;
@@ -19,6 +20,7 @@ export function initialGameState(): GameState {
     viewMode: "DEFAULT",
     viewData: undefined,
     inventory: [],
+    pendingAuthorizationId: undefined,
     flags: {
       shipStatusVisible: true,
       labStatusVisible: true,

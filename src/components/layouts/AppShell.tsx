@@ -6,13 +6,13 @@ import { useGameSession } from "../../context/GameSessionContext";
 import { AppIcon } from "../branding/Icon";
 import { Terminal } from "../terminal/Terminal";
 import { Bell, User as UserIcon } from "lucide-react";
-import { WarpLoader } from "../warploader/WarpLoader";
+import { WarpLoader } from "../game/animations/warploader/WarpLoader";
 import { GameView } from "../game/GameView";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
-  const { isActive: gameActive, showWarp, showGame, completeGameSequence } = useGameSession();
+  const { isActive: gameActive, showWarp, showGame, completeGameSequence, endgameDeciding, endgameOutcome } = useGameSession();
   const navigate = useNavigate();
   const [terminalCollapsed, setTerminalCollapsed] = useState(false);
 
@@ -78,17 +78,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {showGame || gameActive ? (
                   <div className="game-stage">
                     <GameView />
-                    <div className={`terminal-overlay ${terminalCollapsed ? "collapsed" : ""}`}>
-                      <button
-                        className="terminal-toggle"
-                        onClick={() => setTerminalCollapsed(prev => !prev)}
-                        aria-label="Toggle terminal"
-                        type="button"
-                      >
-                        {terminalCollapsed ? "▲ Terminal" : "▼ Terminal"}
-                      </button>
-                      <Terminal onInit={handleInit} />
-                    </div>
+                    {!endgameDeciding && !endgameOutcome && (
+                      <div className={`terminal-overlay ${terminalCollapsed ? "collapsed" : ""}`}>
+                        <button
+                          className="terminal-toggle"
+                          onClick={() => setTerminalCollapsed(prev => !prev)}
+                          aria-label="Toggle terminal"
+                          type="button"
+                        >
+                          {terminalCollapsed ? "▲ Terminal" : "▼ Terminal"}
+                        </button>
+                        <Terminal onInit={handleInit} />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   children

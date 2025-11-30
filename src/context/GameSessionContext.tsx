@@ -8,8 +8,13 @@ interface GameSessionContextValue {
   isActive: boolean;
   showWarp: boolean;
   showGame: boolean;
+  endgameDeciding: boolean;
+  endgameOutcome?: "win" | "lose";
+  pendingOutcome?: "win" | "lose";
+  resetEndgame: () => void;
   startGameSequence: () => void;
   completeGameSequence: () => void;
+  completeEndgame: () => void;
   handleGameCommand: (input: string) => CommandResult;
 }
 
@@ -21,17 +26,18 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [isActive, setIsActive] = useState(false);
   const [showWarp, setShowWarp] = useState(false);
   const [showGame, setShowGame] = useState(false);
+  const [endgameOutcome, setEndgameOutcome] = useState<"win" | "lose" | undefined>(undefined);
+  const [endgameDeciding, setEndgameDeciding] = useState(false);
+  const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
 
   const startGameSequence = () => {
     engineRef.current = new GameEngine();
     setState(initialGameState());
     setIsActive(true);
     setShowWarp(true);
-  };
-
-  const completeGameSequence = () => {
-    setShowWarp(false);
-    setShowGame(true);
+    setEndgameOutcome(undefined);
+    setPendingOutcome(undefined);
+    setEndgameDeciding(false);
   };
 
   const handleGameCommand = (input: string): CommandResult => {
@@ -43,7 +49,34 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     if (result.newState) {
       setState(prev => ({ ...prev, ...result.newState }));
     }
+    if (result.outcome) {
+      setPendingOutcome(result.outcome);
+      setEndgameDeciding(true);
+    }
     return result;
+  };
+
+  const resetEndgame = () => {
+    setEndgameOutcome(undefined);
+    setPendingOutcome(undefined);
+    setEndgameDeciding(false);
+    setShowGame(false);
+    setIsActive(false);
+    engineRef.current = null;
+    setState(initialGameState());
+  };
+
+  const completeGameSequence = () => {
+    setShowWarp(false);
+    setShowGame(true);
+  };
+
+  const completeEndgame = () => {
+    if (pendingOutcome) {
+      setEndgameOutcome(pendingOutcome);
+    }
+    setPendingOutcome(undefined);
+    setEndgameDeciding(false);
   };
 
   const value = useMemo(
@@ -52,11 +85,16 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       isActive,
       showWarp,
       showGame,
+      endgameDeciding,
+      endgameOutcome,
+      pendingOutcome,
+      resetEndgame,
       startGameSequence,
       completeGameSequence,
+      completeEndgame,
       handleGameCommand,
     }),
-    [state, isActive, showWarp, showGame],
+    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome],
   );
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;

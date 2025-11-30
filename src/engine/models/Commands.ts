@@ -8,4 +8,5 @@ export interface CommandResult {
   success: boolean;
   terminalOutput?: string;
   newState?: Record<string, unknown>;
+  outcome?: "win" | "lose";
 }

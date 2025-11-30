@@ -3,9 +3,12 @@ import { useGameSession } from "../../context/GameSessionContext";
 import { BridgeView } from "./views/BridgeView";
 import { SurfaceView } from "./views/SurfaceView";
 import { LabView } from "./views/LabView";
+import { EndGameDecide } from "./animations/endgame/EndGameDecide";
+import { GameWin } from "./animations/endgame/GameWin";
+import { GameOver } from "./animations/endgame/GameOver";
 
 export function GameView() {
-  const { state } = useGameSession();
+  const { state, endgameOutcome, pendingOutcome, endgameDeciding, completeEndgame, resetEndgame } = useGameSession();
 
   const renderLocation = () => {
     switch (state.currentLocation) {
@@ -23,6 +26,11 @@ export function GameView() {
   return (
     <div className="game-container">
       <div className="game-card">{renderLocation()}</div>
+      {endgameDeciding && pendingOutcome && (
+        <EndGameDecide outcome={pendingOutcome} onComplete={completeEndgame} />
+      )}
+      {endgameOutcome === "win" && <GameWin onRestart={resetEndgame} />}
+      {endgameOutcome === "lose" && <GameOver onRetry={resetEndgame} />}
     </div>
   );
 }
