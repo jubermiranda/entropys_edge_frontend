@@ -15,7 +15,8 @@ export class BridgeLocation extends BaseLocation {
       if (!target) {
         return { success: false, terminalOutput: "usage: authorize <id>" };
       }
-      if (target !== "ore_test_42") {
+      const allowed = [ "ore_test_42", "ore_test_43" ];
+      if (!allowed.includes(target)) {
         return { success: false, terminalOutput: `[AUTH] minério rejeitado (id inválido: ${target}).` };
       }
       return {
@@ -29,14 +30,23 @@ export class BridgeLocation extends BaseLocation {
       if (!_state.pendingAuthorizationId) {
         return { success: false, terminalOutput: "[AUTH] nenhum minério autorizado. use: authorize <id>" };
       }
+      const oreId = _state.pendingAuthorizationId;
+      if (oreId === "ore_test_43") {
+        return {
+          success: true,
+          terminalOutput: `[AUTH] combustível ${oreId} instável. Reator entrou em overload!`,
+          outcome: "lose",
+          newState: { pendingAuthorizationId: undefined },
+        };
+      }
       const roll = Math.random();
       const outcome: "win" | "lose" = roll < 0.42 ? "lose" : "win";
       return {
         success: true,
         terminalOutput:
           outcome === "win"
-            ? `[AUTH] combustível ${_state.pendingAuthorizationId} validado. Reator estabilizado!`
-            : `[AUTH] combustível ${_state.pendingAuthorizationId} instável. Reator entrou em overload!`,
+            ? `[AUTH] combustível ${oreId} validado. Reator estabilizado!`
+            : `[AUTH] combustível ${oreId} instável. Reator entrou em overload!`,
         outcome,
         newState: { pendingAuthorizationId: undefined },
       };

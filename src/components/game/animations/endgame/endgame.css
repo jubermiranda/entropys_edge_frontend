@@ -178,8 +178,98 @@
   box-shadow: 0 0 30px rgba(239, 68, 68, 0.2), inset 0 0 20px rgba(239, 68, 68, 0.12);
 }
 
+.endgame-card.danger.no-signal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.12), rgba(5, 8, 14, 0.96));
+}
+
+.no-signal-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #fca5a5;
+}
+
+.glitch-text {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  position: relative;
+  color: #f87171;
+  text-transform: uppercase;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  opacity: 0.8;
+}
+
+.glitch-text::before {
+  color: rgba(59, 130, 246, 0.8);
+  transform: translate(-2px, -1px);
+}
+
+.glitch-text::after {
+  color: rgba(239, 68, 68, 0.8);
+  transform: translate(2px, 1px);
+}
+
+.endgame-static {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.08) 50%, rgba(0, 0, 0, 0) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.08), rgba(0, 255, 0, 0.03), rgba(0, 0, 255, 0.08));
+  background-size: 100% 2px, 3px 100%;
+  opacity: 0.25;
+  animation: static-shift 0.8s steps(8) infinite;
+}
+
+.shake {
+  animation: shake 0.8s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.danger-btn {
+  border-color: rgba(239, 68, 68, 0.8);
+  color: #fecdd3;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
+}
+
+.danger-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.danger-bar {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+@keyframes static-shift {
+  0% { background-position: 0 0, 0 0; }
+  50% { background-position: 0 2px, 1px 0; }
+  100% { background-position: 0 0, 3px 0; }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(4px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+  40%, 60% { transform: translate3d(8px, 0, 0); }
 }

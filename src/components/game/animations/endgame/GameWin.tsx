@@ -1,7 +1,7 @@
 import "./endgame.css";
 import { ArrowRight, CheckCircle, Shield, Sparkles, Zap } from "lucide-react";
 
-export function GameWin({ onRestart }: { onRestart: () => void }) {
+export function GameWin({ onExit }: { onExit: () => void }) {
   return (
     <div className="endgame-overlay">
       <div className="endgame-card success">
@@ -47,8 +47,8 @@ export function GameWin({ onRestart }: { onRestart: () => void }) {
         </div>
 
         <div className="endgame-actions">
-          <button className="game-start-button" onClick={onRestart}>
-            Debrief <ArrowRight size={16} />
+          <button className="game-start-button" onClick={onExit}>
+            Sair <ArrowRight size={16} />
           </button>
         </div>
         <div className="muted small flex items-center gap-2 justify-center" style={{ marginTop: 8 }}>

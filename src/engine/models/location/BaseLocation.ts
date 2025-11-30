@@ -3,6 +3,7 @@ import type { GameState, LocationName } from "../GameState";
 
 export abstract class BaseLocation {
   abstract name: LocationName;
+  private static locations: LocationName[] = [ "BRIDGE", "SURFACE", "LAB" ];
 
   onEnter(state: GameState): GameState {
     return {
@@ -27,8 +28,15 @@ export abstract class BaseLocation {
       if (ctx.args.includes("-h") || ctx.args.includes("--help")) {
         return { success: true, terminalOutput: this.gotoHelp() };
       }
-      const target = ctx.args[0]?.toUpperCase() as LocationName | undefined;
-      if (target && target !== state.currentLocation) {
+      const targetRaw = ctx.args[0]?.toUpperCase();
+      if (!targetRaw) {
+        return { success: false, terminalOutput: this.gotoHelp() };
+      }
+      if (!BaseLocation.locations.includes(targetRaw as LocationName)) {
+        return { success: false, terminalOutput: "local invalido" };
+      }
+      const target = targetRaw as LocationName;
+      if (target !== state.currentLocation) {
         return {
           success: true,
           terminalOutput: `jumping to ${target.toLowerCase()}...`,

@@ -1,4 +1,5 @@
 import "./GameView.css";
+import { useNavigate } from "react-router-dom";
 import { useGameSession } from "../../context/GameSessionContext";
 import { BridgeView } from "./views/BridgeView";
 import { SurfaceView } from "./views/SurfaceView";
@@ -9,6 +10,12 @@ import { GameOver } from "./animations/endgame/GameOver";
 
 export function GameView() {
   const { state, endgameOutcome, pendingOutcome, endgameDeciding, completeEndgame, resetEndgame } = useGameSession();
+  const navigate = useNavigate();
+
+  const exitToHome = () => {
+    resetEndgame();
+    navigate("/home");
+  };
 
   const renderLocation = () => {
     switch (state.currentLocation) {
@@ -29,8 +36,8 @@ export function GameView() {
       {endgameDeciding && pendingOutcome && (
         <EndGameDecide outcome={pendingOutcome} onComplete={completeEndgame} />
       )}
-      {endgameOutcome === "win" && <GameWin onRestart={resetEndgame} />}
-      {endgameOutcome === "lose" && <GameOver onRetry={resetEndgame} />}
+      {endgameOutcome === "win" && <GameWin onExit={exitToHome} />}
+      {endgameOutcome === "lose" && <GameOver onExit={exitToHome} />}
     </div>
   );
 }
