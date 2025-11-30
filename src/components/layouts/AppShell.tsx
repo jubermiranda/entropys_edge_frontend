@@ -6,12 +6,15 @@ import { AppIcon } from "../branding/Icon";
 import { Terminal } from "../terminal/Terminal";
 import { Bell, User as UserIcon } from "lucide-react";
 import { WarpLoader } from "../warploader/WarpLoader";
+import { GameView } from "../game/GameView";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
   const navigate = useNavigate();
   const [showWarp, setShowWarp] = useState(false);
+  const [showGame, setShowGame] = useState(false);
+  const [hideShell, setHideShell] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -29,6 +32,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   function handleInit() {
     setShowWarp(true);
+    setHideShell(true);
+  }
+
+  function handleWarpComplete() {
+    setShowWarp(false);
+    setShowGame(true);
+    setHideShell(false);
   }
 
   function goHome() {
@@ -37,34 +47,39 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
-      <header className="top-bar">
-        <button className="logo logo-button" onClick={goHome}>
-          <AppIcon size={32} />
-          <div className="logo-text-single">ENTROPY&apos;S EDGE &gt; SCIFI GRAPH PROTOCOL</div>
-        </button>
-        <div className="button-row">
-          {isAuthenticated && (
-            <>
-              <button
-                className={`icon-button ${unreadCount > 0 ? "notification-alert" : ""}`}
-                aria-label="Notificações"
-                onClick={openNotifications}
-              >
-                <Bell size={18} />
-                {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
-              </button>
-              <button className="icon-button" aria-label="Perfil" onClick={openProfile}>
-                <UserIcon size={18} />
-              </button>
-            </>
-          )}
-        </div>
-      </header>
+      {!showGame && (
+        <header className="top-bar">
+          <button className="logo logo-button" onClick={goHome}>
+            <AppIcon size={32} />
+            <div className="logo-text-single">ENTROPY&apos;S EDGE &gt; SCIFI GRAPH PROTOCOL</div>
+          </button>
+          <div className="button-row">
+            {isAuthenticated && (
+              <>
+                <button
+                  className={`icon-button ${unreadCount > 0 ? "notification-alert" : ""}`}
+                  aria-label="Notificações"
+                  onClick={openNotifications}
+                >
+                  <Bell size={18} />
+                  {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
+                </button>
+                <button className="icon-button" aria-label="Perfil" onClick={openProfile}>
+                  <UserIcon size={18} />
+                </button>
+              </>
+            )}
+          </div>
+        </header>
+      )}
+
       <div className="split-shell">
-        {!showWarp && (
+        {!showWarp && !hideShell && (
           <>
             <section className="main-view">
-              <div className="content-width">{children}</div>
+              <div className="content-width">
+                {showGame ? <GameView /> : children}
+              </div>
             </section>
             <section className="terminal-pane">
               <div className="content-width">
@@ -74,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </>
         )}
       </div>
-      {showWarp && <WarpLoader onComplete={() => setShowWarp(false)} />}
+      {showWarp && <WarpLoader onComplete={handleWarpComplete} />}
     </div>
   );
 }
