@@ -54,6 +54,13 @@
   border-radius: 12px;
   overflow: hidden;
   background: #050910;
+  margin: 0;
+  position: relative;
+}
+
+.graph-shell {
+  position: absolute;
+  inset: 0;
 }
 
 .inspect-close {

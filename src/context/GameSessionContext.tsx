@@ -88,8 +88,12 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     if (!engine) {
       return { success: false, terminalOutput: "[SYS] initialize mission first with init" };
     }
+    const prevLocation = state.currentLocation;
     const result = engine.handle(input);
     if (result.newState) {
+      if (result.newState.currentLocation && result.newState.currentLocation !== prevLocation) {
+        setDialogues(prev => ({ ...prev, [prevLocation]: [] }));
+      }
       setState(prev => ({ ...prev, ...result.newState }));
     }
     if (result.outcome) {

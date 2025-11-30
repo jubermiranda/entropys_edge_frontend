@@ -384,12 +384,14 @@ label.field input:focus {
   border-radius: var(--radius);
   background: rgba(0, 0, 0, 0.6);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), var(--shadow-glow);
-  transition: transform 0.2s ease;
+  transition: height 0.2s ease, max-height 0.2s ease;
   padding-top: 32px;
+  overflow: hidden;
 }
 
 .terminal-overlay.collapsed {
-  transform: translateY(calc(100% - 32px));
+  height: 36px;
+  max-height: 36px;
 }
 
 .terminal-toggle {

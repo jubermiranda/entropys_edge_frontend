@@ -1,5 +1,5 @@
 import ForceGraph3D from "react-force-graph-3d";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -29,6 +29,8 @@ interface InspectGraphProps {
 
 export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
   const fgRef = useRef<any>(null);
+  const graphContainerRef = useRef<HTMLDivElement | null>(null);
+  const [dims, setDims] = useState({ w: 0, h: 0 });
 
   const graphData = useMemo(() => {
     const size = 6;
@@ -89,12 +91,23 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
   }, []);
 
   useEffect(() => {
+    const measure = () => {
+      if (!graphContainerRef.current) return;
+      const rect = graphContainerRef.current.getBoundingClientRect();
+      setDims({ w: rect.width, h: rect.height });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  useEffect(() => {
     if (fgRef.current) {
       const bloomPass = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        1.2,
-        0.35,
+        0.8,
         0.2,
+        0.3,
       );
       fgRef.current.postProcessingComposer().addPass(bloomPass);
 
@@ -104,7 +117,8 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
       }
       const linkForce = fgRef.current.d3Force("link");
       if (linkForce) {
-        linkForce.distance(() => 110);
+        linkForce.distance(() => 140);
+        linkForce.strength(0.3);
       }
     }
   }, []);
@@ -134,17 +148,20 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
           <button className="inspect-close" onClick={onClose}>Fechar</button>
         </div>
         <div className="inspect-legend">
-          <span className="legend start">Inicial</span>
-          <span className="legend fuel">Estável</span>
-          <span className="legend waste">Rejeito</span>
-          <span className="legend transient">Transitório</span>
+          <span className="legend start">Inicial (icosaedro)</span>
+          <span className="legend fuel">Estável (cubo)</span>
+          <span className="legend waste">Radioativo (tetraedro)</span>
+          <span className="legend transient">Transitório (esfera)</span>
         </div>
         <div className="inspect-graph">
+          <div className="graph-shell" ref={graphContainerRef}>
           <ForceGraph3D
             ref={fgRef}
             graphData={graphData}
             backgroundColor="#050910"
             showNavInfo={false}
+            width={dims.w || undefined}
+            height={dims.h || undefined}
             cooldownTicks={180}
             nodeLabel="label"
             nodeColor="color"
@@ -153,10 +170,10 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
               const geometry = getGeometry(node.type as NodeType);
               const material = new THREE.MeshStandardMaterial({
                 color: node.color,
-                emissive: node.color,
-                emissiveIntensity: node.type === "START" || node.type === "WASTE" ? 1.2 : 0.6,
-                roughness: 0.2,
-                metalness: 0.8,
+                emissive: "#0c1224",
+                emissiveIntensity: 0.95,
+                roughness: 0.25,
+                metalness: 0.75,
               });
               return new THREE.Mesh(geometry, material);
             }}
@@ -176,6 +193,7 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
               );
             }}
           />
+          </div>
         </div>
       </div>
     </div>
