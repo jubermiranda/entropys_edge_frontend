@@ -11,15 +11,15 @@ export function WarpLoader({ onComplete }: WarpLoaderProps) {
   useEffect(() => {
     let current = 0;
     const timer = setInterval(() => {
-      const jitter = Math.random() * 5;
-      const boost = Math.random() > 0.7 ? Math.random() * 10 : 0;
+      const jitter = Math.random() * 2;
+      const boost = Math.random() > 0.85 ? Math.random() * 6 : 0;
       current = Math.min(100, current + jitter + boost);
       setProgress(prev => Math.max(prev, current));
       if (current >= 100) {
         clearInterval(timer);
-        setTimeout(() => onComplete?.(), 500);
+        setTimeout(() => onComplete?.(), 900);
       }
-    }, 120);
+    }, 160);
     return () => clearInterval(timer);
   }, [onComplete]);
 
