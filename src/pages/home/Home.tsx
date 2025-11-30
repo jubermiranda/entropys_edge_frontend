@@ -1,6 +1,6 @@
-import { useAuth } from "../context/AuthContext";
-import { Panel } from "../components/ui/Panel";
-import { NeonBanner } from "../components/branding/NeonBanner";
+import { useAuth } from "../../context/AuthContext";
+import { Panel } from "../../components/ui/Panel";
+import { NeonBanner } from "../../components/branding/NeonBanner";
 import "./Home.css";
 
 export function HomePage() {

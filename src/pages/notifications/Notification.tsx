@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { http } from "../api/client";
-import { Panel } from "../components/ui/Panel";
-import "./Home.css";
-import { useNotifications } from "../context/NotificationsContext";
+import { http } from "../../api/client";
+import { Panel } from "../../components/ui/Panel";
+import "../home/Home.css";
+import { useNotifications } from "../../context/NotificationsContext";
 
 type Notification = {
   id: number;

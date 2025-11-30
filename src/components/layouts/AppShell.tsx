@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../context/NotificationsContext";
 import { AppIcon } from "../branding/Icon";
-import { Terminal } from "../Terminal";
+import { Terminal } from "../terminal/Terminal";
 import { Bell, User as UserIcon } from "lucide-react";
-import { WarpLoader } from "../WarpLoader";
+import { WarpLoader } from "../warploader/WarpLoader";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();

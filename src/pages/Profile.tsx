@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { Panel } from "../components/ui/Panel";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
-import "./Home.css";
+import "./home/Home.css";
 
 export function ProfilePage() {
   const { user, logout } = useAuth();

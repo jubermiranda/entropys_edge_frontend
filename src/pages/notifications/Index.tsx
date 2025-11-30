@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { http } from "../api/client";
-import { Panel } from "../components/ui/Panel";
-import "./Home.css";
+import { http } from "../../api/client";
+import { Panel } from "../../components/ui/Panel";
+import "../home/Home.css";
 
 type Notification = {
   id: number;

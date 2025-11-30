@@ -4,11 +4,11 @@ import { ThemeProvider } from "./theme";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { LoginPage } from "./pages/Login";
 import { SignupPage } from "./pages/Signup";
-import { HomePage } from "./pages/Home";
+import { HomePage } from "./pages/home/Home";
 import { AppShell } from "./components/layouts/AppShell";
 import { ProfilePage } from "./pages/Profile";
-import { NotificationsPage } from "./pages/Notifications";
-import { NotificationDetailPage } from "./pages/NotificationDetail";
+import { NotificationsPage } from "./pages/notifications/Index";
+import { NotificationDetailPage } from "./pages/notifications/Notification";
 import { NotificationsProvider } from "./context/NotificationsContext";
 
 function App() {

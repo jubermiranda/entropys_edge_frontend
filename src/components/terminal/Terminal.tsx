@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { http } from "../api/client";
+import { useAuth } from "../../context/AuthContext";
+import { http } from "../../api/client";
 import "./Terminal.css";
 
 type HistoryEntry = {
