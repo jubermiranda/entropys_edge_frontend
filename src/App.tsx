@@ -9,6 +9,7 @@ import { AppShell } from "./components/layouts/AppShell";
 import { ProfilePage } from "./pages/Profile";
 import { NotificationsPage } from "./pages/Notifications";
 import { NotificationDetailPage } from "./pages/NotificationDetail";
+import { NotificationsProvider } from "./context/NotificationsContext";
 
 function App() {
   return (
@@ -20,9 +21,11 @@ function App() {
               path="/"
               element={
                 <ProtectedRoute>
-                  <AppShell>
-                    <HomePage />
-                  </AppShell>
+                  <NotificationsProvider>
+                    <AppShell>
+                      <HomePage />
+                    </AppShell>
+                  </NotificationsProvider>
                 </ProtectedRoute>
               }
             />
@@ -30,9 +33,11 @@ function App() {
               path="/me"
               element={
                 <ProtectedRoute>
-                  <AppShell>
-                    <ProfilePage />
-                  </AppShell>
+                  <NotificationsProvider>
+                    <AppShell>
+                      <ProfilePage />
+                    </AppShell>
+                  </NotificationsProvider>
                 </ProtectedRoute>
               }
             />
@@ -40,9 +45,11 @@ function App() {
               path="/home"
               element={
                 <ProtectedRoute>
-                  <AppShell>
-                    <HomePage />
-                  </AppShell>
+                  <NotificationsProvider>
+                    <AppShell>
+                      <HomePage />
+                    </AppShell>
+                  </NotificationsProvider>
                 </ProtectedRoute>
               }
             />
@@ -50,9 +57,11 @@ function App() {
               path="/notifications"
               element={
                 <ProtectedRoute>
-                  <AppShell>
-                    <NotificationsPage />
-                  </AppShell>
+                  <NotificationsProvider>
+                    <AppShell>
+                      <NotificationsPage />
+                    </AppShell>
+                  </NotificationsProvider>
                 </ProtectedRoute>
               }
             />
@@ -60,9 +69,11 @@ function App() {
               path="/notifications/:id"
               element={
                 <ProtectedRoute>
-                  <AppShell>
-                    <NotificationDetailPage />
-                  </AppShell>
+                  <NotificationsProvider>
+                    <AppShell>
+                      <NotificationDetailPage />
+                    </AppShell>
+                  </NotificationsProvider>
                 </ProtectedRoute>
               }
             />

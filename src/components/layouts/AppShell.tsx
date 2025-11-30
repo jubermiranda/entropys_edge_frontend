@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useNotifications } from "../../context/NotificationsContext";
 import { AppIcon } from "../branding/Icon";
 import { Terminal } from "../Terminal";
 import { Bell, User as UserIcon } from "lucide-react";
@@ -8,8 +9,15 @@ import { WarpLoader } from "../WarpLoader";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
+  const { unreadCount, refresh } = useNotifications();
   const navigate = useNavigate();
   const [showWarp, setShowWarp] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      void refresh();
+    }
+  }, [isAuthenticated, refresh]);
 
   function openProfile() {
     navigate("/me");
@@ -37,8 +45,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="button-row">
           {isAuthenticated && (
             <>
-              <button className="icon-button" aria-label="Notificações" onClick={openNotifications}>
+              <button
+                className={`icon-button ${unreadCount > 0 ? "notification-alert" : ""}`}
+                aria-label="Notificações"
+                onClick={openNotifications}
+              >
                 <Bell size={18} />
+                {unreadCount > 0 && <span className="notif-badge">{unreadCount}</span>}
               </button>
               <button className="icon-button" aria-label="Perfil" onClick={openProfile}>
                 <UserIcon size={18} />
