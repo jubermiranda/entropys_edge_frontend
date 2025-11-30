@@ -1,0 +1,40 @@
+.bridge-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 100%;
+  background-size: cover;
+  background-position: center;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bridge-overlay {
+  width: 100%;
+  padding: 22px 26px;
+  background: linear-gradient(180deg, rgba(5, 8, 14, 0) 0%, rgba(5, 8, 14, 0.65) 65%, rgba(5, 8, 14, 0.9) 100%);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bridge-tag {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: #e0e7ff;
+  background: linear-gradient(120deg, rgba(124, 58, 237, 0.85), rgba(34, 211, 238, 0.8));
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.35);
+}
+
+.bridge-readout {
+  color: #cbd5f5;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
