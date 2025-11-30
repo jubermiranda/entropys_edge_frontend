@@ -5,7 +5,7 @@ import { Panel } from "../../components/ui/Panel";
 import "../home/Home.css";
 
 type Notification = {
-  id: number;
+  id: number | string;
   title: string;
   body?: string;
   viewed: boolean;
@@ -24,7 +24,16 @@ export function NotificationsPage() {
         const res = await http.get("/notifications");
         const data = await res.json();
         if (res.ok && Array.isArray(data)) {
-          setNotifications(data);
+          const startNotice: Notification = {
+            id: "start",
+            title: "Chamado Prioritário",
+            body: undefined,
+            viewed: false,
+            notification_type: "game_start",
+            created_at: new Date().toISOString(),
+          };
+          const merged = [ startNotice, ...data ];
+          setNotifications(merged);
         } else {
           setError("Erro ao carregar notificações");
         }
@@ -51,7 +60,14 @@ export function NotificationsPage() {
                   >
                     <div>
                       <div className="notification-title">{n.title}</div>
-                      {n.body && <div className="notification-body">{n.body}</div>}
+                      {n.body && n.notification_type !== "game_start" && (
+                        <div className="notification-body">{n.body}</div>
+                      )}
+                      {n.notification_type === "game_start" && (
+                        <div className="notification-body">
+                          [WARN] O comandante solicitou sua presença urgente. A estabilidade do reator depende das projeções de grafos que só você consegue rodar.
+                        </div>
+                      )}
                     </div>
                     {!n.viewed && <span className="notification-pill-new">NOVO</span>}
                   </div>

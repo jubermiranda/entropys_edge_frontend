@@ -17,7 +17,7 @@ interface TerminalProps {
 
 export function Terminal({ onInit }: TerminalProps) {
   const { user } = useAuth();
-  const { initGame, handleGameCommand, isActive: gameActive } = useGameSession();
+  const { startGameSequence, handleGameCommand, isActive: gameActive } = useGameSession();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(!terminalBooted);
@@ -132,7 +132,7 @@ export function Terminal({ onInit }: TerminalProps) {
         appendEntry(command, "Initializing warp sequence...");
         setBusy(false);
         onInit?.();
-        initGame();
+        startGameSequence();
         return;
       }
 

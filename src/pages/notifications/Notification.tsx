@@ -4,9 +4,11 @@ import { http } from "../../api/client";
 import { Panel } from "../../components/ui/Panel";
 import "../home/Home.css";
 import { useNotifications } from "../../context/NotificationsContext";
+import { useGameSession } from "../../context/GameSessionContext";
+import { StartNotification } from "./StartNotification";
 
 type Notification = {
-  id: number;
+  id: number | string;
   title: string;
   body?: string;
   viewed: boolean;
@@ -19,10 +21,21 @@ export function NotificationDetailPage() {
   const [notification, setNotification] = useState<Notification | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { markViewed } = useNotifications();
+  const { startGameSequence, showWarp, showGame } = useGameSession();
 
   useEffect(() => {
     (async () => {
       if (!id) return;
+      if (id === "start") {
+        setNotification({
+          id: "start",
+          title: "Chamado Prioritário",
+          viewed: false,
+          notification_type: "game_start",
+          created_at: new Date().toISOString(),
+        });
+        return;
+      }
       try {
         const res = await http.get(`/notifications/${id}`);
         const data = await res.json();
@@ -53,7 +66,15 @@ export function NotificationDetailPage() {
               {error && <div className="error-banner">{error}</div>}
               {!error && notification && (
                 <div className="stack">
-                  {notification.body && <pre className="notification-body detail">{notification.body}</pre>}
+                  {notification.notification_type === "game_start" ? (
+                    <StartNotification
+                      onStart={startGameSequence}
+                      disabled={showWarp || showGame}
+                      viewed={notification.viewed}
+                    />
+                  ) : (
+                    notification.body && <pre className="notification-body detail">{notification.body}</pre>
+                  )}
                   <span className="chip">{notification.viewed ? "Visualizada" : "Pendente"}</span>
                 </div>
               )}

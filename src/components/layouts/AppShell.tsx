@@ -12,11 +12,8 @@ import { GameView } from "../game/GameView";
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
-  const { isActive: gameActive } = useGameSession();
+  const { isActive: gameActive, showWarp, showGame, completeGameSequence } = useGameSession();
   const navigate = useNavigate();
-  const [showWarp, setShowWarp] = useState(false);
-  const [showGame, setShowGame] = useState(false);
-  const [hideShell, setHideShell] = useState(false);
   const [terminalCollapsed, setTerminalCollapsed] = useState(false);
 
   useEffect(() => {
@@ -34,14 +31,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   function handleInit() {
-    setShowWarp(true);
-    setHideShell(true);
+    // warp handled by GameSession
   }
 
   function handleWarpComplete() {
-    setShowWarp(false);
-    setShowGame(true);
-    setHideShell(false);
+    completeGameSequence();
   }
 
   function goHome() {
@@ -77,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="split-shell">
-        {!showWarp && !hideShell && (
+        {!showWarp && (
           <>
             <section className="main-view">
               <div className="content-width">
@@ -101,13 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </div>
             </section>
-            {!showGame && !gameActive && (
-              <section className="terminal-pane">
-                <div className="content-width">
-                  <Terminal onInit={handleInit} />
-                </div>
-              </section>
-            )}
+            {/* Terminal hidden on non-game screens */}
           </>
         )}
       </div>

@@ -6,7 +6,10 @@ import type { CommandResult } from "../engine/models/Commands";
 interface GameSessionContextValue {
   state: GameState;
   isActive: boolean;
-  initGame: () => void;
+  showWarp: boolean;
+  showGame: boolean;
+  startGameSequence: () => void;
+  completeGameSequence: () => void;
   handleGameCommand: (input: string) => CommandResult;
 }
 
@@ -16,11 +19,19 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const engineRef = useRef<GameEngine | null>(null);
   const [state, setState] = useState<GameState>(initialGameState());
   const [isActive, setIsActive] = useState(false);
+  const [showWarp, setShowWarp] = useState(false);
+  const [showGame, setShowGame] = useState(false);
 
-  const initGame = () => {
+  const startGameSequence = () => {
     engineRef.current = new GameEngine();
     setState(initialGameState());
     setIsActive(true);
+    setShowWarp(true);
+  };
+
+  const completeGameSequence = () => {
+    setShowWarp(false);
+    setShowGame(true);
   };
 
   const handleGameCommand = (input: string): CommandResult => {
@@ -39,10 +50,13 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     () => ({
       state,
       isActive,
-      initGame,
+      showWarp,
+      showGame,
+      startGameSequence,
+      completeGameSequence,
       handleGameCommand,
     }),
-    [state, isActive],
+    [state, isActive, showWarp, showGame],
   );
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;
