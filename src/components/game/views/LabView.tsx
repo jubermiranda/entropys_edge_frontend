@@ -1,25 +1,19 @@
-import { useState } from "react";
+import { useGameSession } from "../../../context/GameSessionContext";
 import "./LabView.css";
 import labImage from "../../../assets/labView.png";
 import scientistDinbours from "../../../assets/scientist_dinbours_d.png";
 
 export function LabView() {
-  const introQueue = [
-    "Operador? Aqui é Dinbours W., ciência e contenção. Bem-vindo ao laboratório.",
-    "Estamos triando minérios trazidos da superfície. Sem análise, o reator os rejeita — ou pior, explode.",
-    "Vou isolar os candidatos mais promissores. Preciso que você valide os padrões no terminal enquanto ajusto as matrizes.",
-    "Quando encontrar um lote viável, registre-o e reporte de volta à Capitã. Sem autorização dela, nada entra no núcleo.",
-  ];
-  const defaultLine = "Se não trouxer dados úteis, não interrompa meu fluxo. Traga leituras sólidas ou volte à superfície.";
+  const { state, dialogues, advanceDialogue } = useGameSession();
+  const hasInventory = (state.inventory ?? []).length > 0;
 
-  const [queue, setQueue] = useState<string[]>(introQueue);
+  const defaultLine = hasInventory
+    ? "Temos algumas amostras no sistema. Inspecione e garanta algo promissor antes de levar à Capitã."
+    : "Parece que não temos nenhuma amostra ainda pra começarmos. Vá à superfície falar com a comandante!";
+
+  const queue = dialogues.LAB ?? [];
   const hasQueue = queue.length > 0;
   const currentLine = hasQueue ? queue[0] : defaultLine;
-
-  const advance = () => {
-    if (!hasQueue) return;
-    setQueue(prev => prev.slice(1));
-  };
 
   return (
     <div className="lab-view" style={{ backgroundImage: `url(${labImage})` }}>
@@ -27,14 +21,13 @@ export function LabView() {
       <button
         type="button"
         className={`lab-dialogue ${hasQueue ? "" : "dialogue-idle"}`}
-        onClick={hasQueue ? advance : undefined}
+        onClick={hasQueue ? () => advanceDialogue("LAB") : undefined}
         aria-label="Mensagem do cientista Dinbours"
       >
         <div className="dialogue-meta">Dinbours W. • Pesquisa</div>
         <p className="dialogue-line">{currentLine}</p>
         {hasQueue && <div className="dialogue-next">Clique para continuar ▸</div>}
       </button>
-      {!hasQueue && <span className="sr-only">Mensagem padrão do laboratório: {defaultLine}</span>}
     </div>
   );
 }

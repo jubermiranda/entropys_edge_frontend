@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useRef, useState } from "react";
 import { GameEngine } from "../engine/GameEngine";
-import { initialGameState, type GameState } from "../engine/models/GameState";
+import { initialGameState, type GameState, type LocationName } from "../engine/models/GameState";
 import type { CommandResult } from "../engine/models/Commands";
 
 interface GameSessionContextValue {
@@ -11,14 +11,46 @@ interface GameSessionContextValue {
   endgameDeciding: boolean;
   endgameOutcome?: "win" | "lose";
   pendingOutcome?: "win" | "lose";
+  dialogues: Record<LocationName, string[]>;
   resetEndgame: () => void;
   startGameSequence: () => void;
   completeGameSequence: () => void;
   completeEndgame: () => void;
+  advanceDialogue: (location: LocationName) => void;
   handleGameCommand: (input: string) => CommandResult;
 }
 
 const GameSessionContext = createContext<GameSessionContextValue | undefined>(undefined);
+
+const initialDialogues: Record<LocationName, string[]> = {
+  BRIDGE: [
+    "Operador, desculpa te acordar assim, mas temos uma emergência. Sou a Capitã K.",
+    "Estamos em órbita de Kepler-186f. Um acidente drenou quase todo o combustível e uma tempestade hostil está chegando.",
+    "Alyie está na superfície comandando a extração de matéria exótica.",
+    "A equipe de pesquisa está tentando gerar combustível das amostras. Vá até Alyie, garanta um lote seguro e siga para o laboratório.",
+    "O laboratório vai te orientar na validação. Só traga para a sala de comando quando tivermos certeza de que o reator vai aceitar.",
+  ],
+  LAB: [
+    "Operador? Aqui é Dinbours W., ciência e contenção. Bem-vindo ao laboratório.",
+    "Estamos triando minérios trazidos da superfície. É muito arriscado usar eles no reator sem uma análise rigorosa",
+    "Vamos isolar os candidatos mais promissores. Preciso que você valide os padrões enquanto ajusto as matrizes.",
+    "Quando encontrar um lote viável, registre-o e reporte de volta à Capitã. Sem autorização dela, nada entra no núcleo.",
+  ],
+  SURFACE: [
+    "Equipe de extração online. Sou Alyie Reyes, comando de campo.",
+    "Tempestade elétrica se aproximando — nosso perfurador precisa terminar antes que os relâmpagos derretam os sensores.",
+    "Se achar um minério que não exploda ao toque, priorize. Preciso de algo que o laboratório não descarte imediatamente.",
+    "Assim que tiver amostra promissora, registre e envie o lote. Depois vá ao laboratório para validar antes de subir para a sala de comando.",
+  ],
+};
+
+function cloneDialogues() {
+  return {
+    BRIDGE: [ ...initialDialogues.BRIDGE ],
+    LAB: [ ...initialDialogues.LAB ],
+    SURFACE: [ ...initialDialogues.SURFACE ],
+  };
+}
 
 export function GameSessionProvider({ children }: { children: React.ReactNode }) {
   const engineRef = useRef<GameEngine | null>(null);
@@ -29,6 +61,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [endgameOutcome, setEndgameOutcome] = useState<"win" | "lose" | undefined>(undefined);
   const [endgameDeciding, setEndgameDeciding] = useState(false);
   const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
+  const [dialogues, setDialogues] = useState<Record<LocationName, string[]>>(cloneDialogues());
 
   const startGameSequence = () => {
     engineRef.current = new GameEngine();
@@ -38,6 +71,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setEndgameOutcome(undefined);
     setPendingOutcome(undefined);
     setEndgameDeciding(false);
+    setDialogues(cloneDialogues());
   };
 
   const handleGameCommand = (input: string): CommandResult => {
@@ -79,6 +113,14 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setEndgameDeciding(false);
   };
 
+  const advanceDialogue = (location: LocationName) => {
+    setDialogues(prev => {
+      const queue = prev[location] ?? [];
+      if (queue.length === 0) return prev;
+      return { ...prev, [location]: queue.slice(1) };
+    });
+  };
+
   const value = useMemo(
     () => ({
       state,
@@ -88,13 +130,15 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       endgameDeciding,
       endgameOutcome,
       pendingOutcome,
+      dialogues,
       resetEndgame,
       startGameSequence,
       completeGameSequence,
       completeEndgame,
+      advanceDialogue,
       handleGameCommand,
     }),
-    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome],
+    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome, dialogues],
   );
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;

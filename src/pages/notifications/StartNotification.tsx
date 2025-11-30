@@ -10,7 +10,7 @@ export function StartNotification({ onStart, disabled, viewed }: Props) {
   return (
     <div className="stack">
       <pre className="notification-body detail">
-        [WARN] O comandante solicitou sua presença urgente. A estabilidade do reator depende das projeções de grafos que só você consegue rodar.
+        [WARN] A capitã K. solicitou sua presença urgente. estão com problemas na missão de exploração no planeta Kepler-186f.
       </pre>
       {!viewed && !disabled && (
         <button type="button" className="game-start-button" onClick={onStart} disabled={disabled}>
