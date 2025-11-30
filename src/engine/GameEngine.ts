@@ -22,6 +22,10 @@ export class GameEngine {
     return this.state;
   }
 
+  mergeState(partial: Partial<GameState>) {
+    this.state = { ...this.state, ...partial };
+  }
+
   handle(rawInput: string): CommandResult {
     const raw = rawInput.trim();
     if (!raw) return { success: false };

@@ -29,7 +29,11 @@ export function Terminal({ onInit }: TerminalProps) {
   const dynamicPrompt = user ? `${user.name}@entropy-edge:~$` : promptLabel;
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const selection = window.getSelection();
+    const hasSelection = selection && !selection.isCollapsed;
+    if (!hasSelection) {
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [history]);
 
   useEffect(() => {
@@ -160,9 +164,10 @@ export function Terminal({ onInit }: TerminalProps) {
   }
 
   function focusInput() {
-    if (!booting) {
-      inputRef.current?.focus();
-    }
+    if (booting) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return; // preserve user selection
+    inputRef.current?.focus();
   }
 
   return (

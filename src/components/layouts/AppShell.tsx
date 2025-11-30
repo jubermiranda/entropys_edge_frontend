@@ -12,7 +12,8 @@ import { GameView } from "../game/GameView";
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
-  const { isActive: gameActive, showWarp, showGame, completeGameSequence, endgameDeciding, endgameOutcome } = useGameSession();
+  const { isActive: gameActive, showWarp, showGame, completeGameSequence, endgameDeciding, endgameOutcome, miningActive } =
+    useGameSession();
   const navigate = useNavigate();
   const [terminalCollapsed, setTerminalCollapsed] = useState(false);
 
@@ -78,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {showGame || gameActive ? (
                   <div className="game-stage">
                     <GameView />
-                    {!endgameDeciding && !endgameOutcome && (
+                    {!endgameDeciding && !endgameOutcome && !miningActive && (
                       <div className={`terminal-overlay ${terminalCollapsed ? "collapsed" : ""}`}>
                         <button
                           className="terminal-toggle"

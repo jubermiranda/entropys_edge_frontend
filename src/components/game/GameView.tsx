@@ -7,9 +7,19 @@ import { LabView } from "./views/LabView";
 import { EndGameDecide } from "./animations/endgame/EndGameDecide";
 import { GameWin } from "./animations/endgame/GameWin";
 import { GameOver } from "./animations/endgame/GameOver";
+import { SurfaceMining } from "./animations/mining/SurfaceMining";
 
 export function GameView() {
-  const { state, endgameOutcome, pendingOutcome, endgameDeciding, completeEndgame, resetEndgame } = useGameSession();
+  const {
+    state,
+    endgameOutcome,
+    pendingOutcome,
+    endgameDeciding,
+    miningActive,
+    completeEndgame,
+    resetEndgame,
+    completeMining,
+  } = useGameSession();
   const navigate = useNavigate();
 
   const exitToHome = () => {
@@ -38,6 +48,7 @@ export function GameView() {
       )}
       {endgameOutcome === "win" && <GameWin onExit={exitToHome} />}
       {endgameOutcome === "lose" && <GameOver onExit={exitToHome} />}
+      {miningActive && <SurfaceMining onComplete={completeMining} />}
     </div>
   );
 }

@@ -6,6 +6,7 @@ export interface GameState {
   viewMode: ViewMode;
   viewData?: unknown;
   inventory: unknown[];
+  batches: Array<{ id: string; samples: string[] }>;
   pendingAuthorizationId?: string;
   flags: {
     shipStatusVisible: boolean;
@@ -20,6 +21,7 @@ export function initialGameState(): GameState {
     viewMode: "DEFAULT",
     viewData: undefined,
     inventory: [],
+    batches: [],
     pendingAuthorizationId: undefined,
     flags: {
       shipStatusVisible: true,

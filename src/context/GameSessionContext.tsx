@@ -12,11 +12,15 @@ interface GameSessionContextValue {
   endgameOutcome?: "win" | "lose";
   pendingOutcome?: "win" | "lose";
   dialogues: Record<LocationName, string[]>;
+  miningActive: boolean;
   resetEndgame: () => void;
   startGameSequence: () => void;
   completeGameSequence: () => void;
   completeEndgame: () => void;
   advanceDialogue: (location: LocationName) => void;
+  startMining: () => void;
+  completeMining: (outcome: "success" | "failure", sampleId?: string) => void;
+  addDialogue: (location: LocationName, line: string) => void;
   handleGameCommand: (input: string) => CommandResult;
 }
 
@@ -62,6 +66,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [endgameDeciding, setEndgameDeciding] = useState(false);
   const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
   const [dialogues, setDialogues] = useState<Record<LocationName, string[]>>(cloneDialogues());
+  const [miningActive, setMiningActive] = useState(false);
 
   const startGameSequence = () => {
     engineRef.current = new GameEngine();
@@ -72,6 +77,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setPendingOutcome(undefined);
     setEndgameDeciding(false);
     setDialogues(cloneDialogues());
+    setMiningActive(false);
   };
 
   const handleGameCommand = (input: string): CommandResult => {
@@ -86,6 +92,9 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     if (result.outcome) {
       setPendingOutcome(result.outcome);
       setEndgameDeciding(true);
+    }
+    if (result.action?.type === "mine") {
+      setMiningActive(true);
     }
     return result;
   };
@@ -121,6 +130,34 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     });
   };
 
+  const startMining = () => {
+    setMiningActive(true);
+  };
+
+  const completeMining = (outcome: "success" | "failure", sampleId?: string) => {
+    setMiningActive(false);
+    if (outcome === "success" && sampleId) {
+      setState(prev => {
+        const hasBatches = (prev.batches ?? []).length > 0;
+        if (!hasBatches) {
+          const newBatchId = `batch_${Math.floor(Math.random() * 9000 + 1000)}`;
+          const batches = [ { id: newBatchId, samples: [sampleId] } ];
+          engineRef.current?.mergeState({ batches });
+          return { ...prev, batches };
+        }
+        const batches = prev.batches.map((batch, idx) =>
+          idx === prev.batches.length - 1 ? { ...batch, samples: [ ...batch.samples, sampleId ] } : batch,
+        );
+        engineRef.current?.mergeState({ batches });
+        return { ...prev, batches };
+      });
+    }
+  };
+
+  const addDialogue = (location: LocationName, line: string) => {
+    setDialogues(prev => ({ ...prev, [location]: [ line, ...(prev[location] ?? []) ] }));
+  };
+
   const value = useMemo(
     () => ({
       state,
@@ -131,14 +168,18 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       endgameOutcome,
       pendingOutcome,
       dialogues,
+      miningActive,
       resetEndgame,
       startGameSequence,
       completeGameSequence,
       completeEndgame,
       advanceDialogue,
+      startMining,
+      completeMining,
+      addDialogue,
       handleGameCommand,
     }),
-    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome, dialogues],
+    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome, dialogues, miningActive],
   );
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;

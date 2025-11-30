@@ -4,8 +4,12 @@ import surfaceImage from "../../../assets/surfaceView.png";
 import commanderAlyie from "../../../assets/commander_alyie.png";
 
 export function SurfaceView() {
-  const { dialogues, advanceDialogue } = useGameSession();
-  const defaultLine = "Nada de novo no inventário. Mas ei, se estiver entediado olhando para as estrelas, que tal coordenar uma extração manual? Os sensores sísmicos estão agitados, sinto que vamos achar algo se você der a ordem.";
+  const { dialogues, advanceDialogue, state } = useGameSession();
+  const hasBatches = (state.batches ?? []).length > 0;
+  const activeBatch = state.batches?.[state.batches.length - 1];
+  const defaultLine = hasBatches
+    ? `Temos um batch em andamento (${activeBatch?.id}). Garanta mais amostras promissoras e envie ao laboratório.`
+    : "Nada de novo no inventário. Mas ei, se estiver entediado olhando para as estrelas, que tal coordenar uma extração manual? Os sensores sísmicos estão agitados, sinto que vamos achar algo se você der a ordem.";
 
   const queue = dialogues.SURFACE ?? [];
   const hasQueue = queue.length > 0;

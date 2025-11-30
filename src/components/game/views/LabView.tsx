@@ -5,9 +5,9 @@ import scientistDinbours from "../../../assets/scientist_dinbours_d.png";
 
 export function LabView() {
   const { state, dialogues, advanceDialogue } = useGameSession();
-  const hasInventory = (state.inventory ?? []).length > 0;
+  const hasBatches = (state.batches ?? []).length > 0;
 
-  const defaultLine = hasInventory
+  const defaultLine = hasBatches
     ? "Temos algumas amostras no sistema. Inspecione e garanta algo promissor antes de levar à Capitã."
     : "Parece que não temos nenhuma amostra ainda pra começarmos. Vá à superfície falar com a comandante!";
 
