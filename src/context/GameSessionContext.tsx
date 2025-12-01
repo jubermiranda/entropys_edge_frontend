@@ -13,6 +13,7 @@ interface GameSessionContextValue {
   pendingOutcome?: "win" | "lose";
   dialogues: Record<LocationName, string[]>;
   miningActive: boolean;
+  transitioningTo?: LocationName;
   resetEndgame: () => void;
   startGameSequence: () => void;
   completeGameSequence: () => void;
@@ -23,6 +24,7 @@ interface GameSessionContextValue {
   addDialogue: (location: LocationName, line: string) => void;
   inspectView?: { id: string };
   setInspectView: (payload?: { id: string }) => void;
+  commitLocation: (target: LocationName) => void;
   handleGameCommand: (input: string) => CommandResult;
 }
 
@@ -70,6 +72,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [dialogues, setDialogues] = useState<Record<LocationName, string[]>>(cloneDialogues());
   const [miningActive, setMiningActive] = useState(false);
   const [inspectView, setInspectView] = useState<{ id: string } | undefined>(undefined);
+  const [transitioningTo, setTransitioningTo] = useState<LocationName | undefined>(undefined);
 
   const startGameSequence = () => {
     engineRef.current = new GameEngine();
@@ -95,6 +98,9 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
         setDialogues(prev => ({ ...prev, [prevLocation]: [] }));
       }
       setState(prev => ({ ...prev, ...result.newState }));
+    }
+    if (result.pendingLocation && result.pendingLocation !== prevLocation) {
+      setTransitioningTo(result.pendingLocation);
     }
     if (result.outcome) {
       setPendingOutcome(result.outcome);
@@ -168,6 +174,12 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setDialogues(prev => ({ ...prev, [location]: [ line, ...(prev[location] ?? []) ] }));
   };
 
+  const commitLocation = (target: LocationName) => {
+    setState(prev => ({ ...prev, currentLocation: target }));
+    engineRef.current?.mergeState({ currentLocation: target });
+    setTransitioningTo(undefined);
+  };
+
   const value = useMemo(
     () => ({
       state,
@@ -179,6 +191,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       pendingOutcome,
       dialogues,
       miningActive,
+      transitioningTo,
       resetEndgame,
       startGameSequence,
       completeGameSequence,
@@ -187,11 +200,24 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       startMining,
       completeMining,
       addDialogue,
+      commitLocation,
       inspectView,
       setInspectView,
       handleGameCommand,
     }),
-    [state, isActive, showWarp, showGame, endgameDeciding, endgameOutcome, pendingOutcome, dialogues, miningActive, inspectView],
+    [
+      state,
+      isActive,
+      showWarp,
+      showGame,
+      endgameDeciding,
+      endgameOutcome,
+      pendingOutcome,
+      dialogues,
+      miningActive,
+      transitioningTo,
+      inspectView,
+    ],
   );
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;

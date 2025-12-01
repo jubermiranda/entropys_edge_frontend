@@ -1,0 +1,66 @@
+.location-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.18), transparent 35%),
+    radial-gradient(circle at 80% 80%, rgba(34, 211, 238, 0.14), transparent 30%),
+    rgba(0, 3, 10, 0.92);
+  overflow: hidden;
+  animation: fadeout 0.45s ease forwards;
+}
+
+.location-transition .noise {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 3px, 4px 100%;
+  opacity: 0.3;
+  animation: jitter 0.2s infinite;
+  mix-blend-mode: screen;
+}
+
+.location-transition .scanline {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, transparent 45%, rgba(255, 255, 255, 0.18) 50%, transparent 55%);
+  background-size: 100% 18px;
+  animation: scan 0.45s ease;
+  opacity: 0.6;
+}
+
+.glitch-label {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+  color: #e5e7eb;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.35);
+}
+
+@keyframes jitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, -2px); }
+  100% { transform: translate(1px, 2px); }
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes fadeout {
+  0% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}

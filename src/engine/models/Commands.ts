@@ -11,4 +11,5 @@ export interface CommandResult {
   outcome?: "win" | "lose";
   action?: { type: "mine" };
   view?: { type: "inspect"; payload: any };
+  pendingLocation?: "BRIDGE" | "SURFACE" | "LAB";
 }

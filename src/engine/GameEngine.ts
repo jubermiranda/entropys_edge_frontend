@@ -38,6 +38,7 @@ export class GameEngine {
     if (result.newState) {
       this.state = { ...this.state, ...result.newState };
     }
+    // pendingLocation handled by caller/transition; state update deferred
 
     return result;
   }

@@ -9,6 +9,7 @@ import { GameWin } from "./animations/endgame/GameWin";
 import { GameOver } from "./animations/endgame/GameOver";
 import { SurfaceMining } from "./animations/mining/SurfaceMining";
 import { InspectGraph } from "./animations/inspect/InspectGraph";
+import { LocationTransition } from "./animations/transition/LocationTransition";
 
 export function GameView() {
   const {
@@ -19,6 +20,8 @@ export function GameView() {
     miningActive,
     inspectView,
     setInspectView,
+    transitioningTo,
+    commitLocation,
     completeEndgame,
     resetEndgame,
     completeMining,
@@ -56,6 +59,12 @@ export function GameView() {
       {endgameOutcome === "win" && <GameWin onExit={exitToHome} />}
       {endgameOutcome === "lose" && <GameOver onExit={exitToHome} />}
       {miningActive && <SurfaceMining onComplete={completeMining} />}
+      {transitioningTo && (
+        <LocationTransition
+          target={transitioningTo}
+          onComplete={() => commitLocation(transitioningTo)}
+        />
+      )}
     </div>
   );
 }

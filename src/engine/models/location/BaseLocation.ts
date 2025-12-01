@@ -40,7 +40,7 @@ export abstract class BaseLocation {
         return {
           success: true,
           terminalOutput: `jumping to ${target.toLowerCase()}...`,
-          newState: { currentLocation: target },
+          pendingLocation: target,
         };
       }
       return { success: false, terminalOutput: "invalid destination" };
