@@ -28,6 +28,9 @@
   pointer-events: none;
   filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.5));
   z-index: 1;
+  opacity: 0;
+  transform: translateX(-18%);
+  animation: hero-slide-in 0.7s ease-out forwards;
 }
 
 .lab-dialogue {
@@ -80,4 +83,15 @@
   color: #c084fc;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+@keyframes hero-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0%);
+  }
 }
