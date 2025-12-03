@@ -24,6 +24,9 @@ export abstract class BaseLocation {
       }
       return { success: true, terminalOutput: `[SYS] Location: ${state.currentLocation}` };
     }
+    if (ctx.name === "exit") {
+      return { success: true, terminalOutput: "[SYS] encerrando missão.", newState: { missionExit: true } };
+    }
     if (ctx.name === "goto") {
       if (ctx.args.includes("-h") || ctx.args.includes("--help")) {
         return { success: true, terminalOutput: this.gotoHelp() };
@@ -56,6 +59,7 @@ export abstract class BaseLocation {
       "Available commands:",
       "  help                     show this help",
       "  status [-h]              show current location",
+      "  exit                     sair do jogo",
       "  goto [location] [-h]     move to: bridge | surface | lab",
     ].join("\n");
   }

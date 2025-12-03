@@ -88,7 +88,7 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
     });
 
     return { nodes, links };
-  }, []);
+  }, [sampleId]);
 
   useEffect(() => {
     const measure = () => {

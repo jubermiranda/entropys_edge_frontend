@@ -41,7 +41,11 @@ export function GameView() {
         return <SurfaceView />;
       case "LAB":
         return inspectView ? (
-          <InspectGraph sampleId={inspectView.id} onClose={() => setInspectView(undefined)} />
+          <InspectGraph
+            key={inspectView.id}
+            sampleId={inspectView.id}
+            onClose={() => setInspectView(undefined)}
+          />
         ) : (
           <LabView />
         );
