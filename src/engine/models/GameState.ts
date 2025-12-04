@@ -1,12 +1,18 @@
+import type { BatchSummary, CharacterSummary, OreSummary } from "./entities";
+
 export type LocationName = "BRIDGE" | "SURFACE" | "LAB";
 export type ViewMode = "DEFAULT" | "ORE_LIST" | "GRAPH_VISUALIZER" | "MISSION_BRIEFING" | "INVENTORY_OVERLAY";
 
 export interface GameState {
+  gameId?: number;
   currentLocation: LocationName;
   viewMode: ViewMode;
   viewData?: unknown;
-  inventory: unknown[];
-  batches: Array<{ id: string; samples: string[] }>;
+  analysisModuleLoaded: boolean;
+  inventory: OreSummary[];
+  batches: BatchSummary[];
+  characters: CharacterSummary[];
+  pendingAnalysis?: string;
   pendingAuthorizationId?: string;
   flags: {
     shipStatusVisible: boolean;
@@ -17,11 +23,15 @@ export interface GameState {
 
 export function initialGameState(): GameState {
   return {
+    gameId: undefined,
     currentLocation: "BRIDGE",
     viewMode: "DEFAULT",
     viewData: undefined,
+    analysisModuleLoaded: false,
     inventory: [],
     batches: [],
+    characters: [],
+    pendingAnalysis: undefined,
     pendingAuthorizationId: undefined,
     flags: {
       shipStatusVisible: true,

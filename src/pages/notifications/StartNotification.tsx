@@ -1,7 +1,7 @@
 import "../home/Home.css";
 
 interface Props {
-  onStart: () => void;
+  onStart: () => void | Promise<void>;
   disabled?: boolean;
   viewed?: boolean;
 }

@@ -68,15 +68,15 @@ export class LabLocation extends BaseLocation {
         return { success: false, terminalOutput: "uso: unlock <key>" };
       }
       const batches = state.batches ?? [];
-      const batch = batches.find(b => b.id === key);
+      const batch = batches.find(b => b.key === key);
       if (!batch) {
         return { success: false, terminalOutput: "[LAB] chave inválida. Nenhum batch encontrado." };
       }
-      const remainingBatches = batches.filter(b => b.id !== key);
-      const movedSamples = batch.samples ?? [];
+      const remainingBatches = batches.filter(b => b.key !== key);
+      const movedSamples = batch.ores ?? [];
       const inventory = [
         ...((state.inventory as Array<{ id: string; state?: string }>) ?? []),
-        ...movedSamples.map(id => ({ id, state: "raw" })),
+        ...movedSamples.map(entry => ({ id: entry.id, state: "raw" })),
       ];
       return {
         success: true,

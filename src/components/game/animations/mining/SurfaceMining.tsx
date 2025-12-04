@@ -1,22 +1,24 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import "./SurfaceMining.css";
 import { Drill, Box, AlertTriangle } from "lucide-react";
 
 interface SurfaceMiningProps {
-  onComplete: (outcome: "success" | "failure", sampleId?: string) => void;
+  onComplete: () => void;
+  result?: { outcome: "success" | "failure"; oreId?: string; batchKey?: string };
 }
 
-export function SurfaceMining({ onComplete }: SurfaceMiningProps) {
+export function SurfaceMining({ onComplete, result }: SurfaceMiningProps) {
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<"drilling" | "success" | "failure">("drilling");
-  const [sampleId, setSampleId] = useState<string | undefined>();
-  const logsRef = useRef<string[]>([
+  const [sampleId, setSampleId] = useState<string | undefined>(result?.oreId);
+  const [logs, setLogs] = useState<string[]>([
     "[SURFACE] link estabelecido.",
     "[SYS] perfuratriz aquecendo...",
   ]);
-  const [, force] = useState(0);
 
-  const logs = useMemo(() => logsRef.current, []);
+  const pushLog = (text: string) => {
+    setLogs(prev => [ ...prev.slice(-6), text ]);
+  };
 
   useEffect(() => {
     let current = 0;
@@ -29,9 +31,9 @@ export function SurfaceMining({ onComplete }: SurfaceMiningProps) {
       if (current > 80 && current < 90) pushLog("Captando assinatura isotópica...");
       if (current >= 100) {
         window.clearInterval(timer);
-        const success = Math.random() < 0.75; // placeholder 75% sucesso
+        const success = result ? result.outcome === "success" : Math.random() < 0.75;
         if (success) {
-          const id = `ore_${Math.floor(Math.random() * 9000 + 1000)}`;
+          const id = result?.oreId || `ore_${Math.floor(Math.random() * 9000 + 1000)}`;
           setSampleId(id);
           setPhase("success");
           pushLog(`[OK] Veio localizado: ${id}`);
@@ -42,12 +44,7 @@ export function SurfaceMining({ onComplete }: SurfaceMiningProps) {
       }
     }, 90);
     return () => window.clearInterval(timer);
-  }, [onComplete]);
-
-  const pushLog = (text: string) => {
-    logsRef.current = [...logsRef.current.slice(-6), text];
-    force(v => v + 1);
-  };
+  }, [onComplete, result]);
 
   return (
     <div className="mining-overlay">
@@ -81,7 +78,7 @@ export function SurfaceMining({ onComplete }: SurfaceMiningProps) {
               <Box size={32} />
             </div>
             {sampleId && <code className="ore-id">{sampleId}</code>}
-            <button className="mining-action" onClick={() => onComplete("success", sampleId)}>
+            <button className="mining-action" onClick={() => onComplete()}>
               OK
             </button>
           </div>
@@ -93,7 +90,7 @@ export function SurfaceMining({ onComplete }: SurfaceMiningProps) {
               <AlertTriangle size={32} />
             </div>
             <p>Nenhuma amostra extraída</p>
-            <button className="mining-action" onClick={() => onComplete("failure")}>
+            <button className="mining-action" onClick={() => onComplete()}>
               OK
             </button>
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../context/NotificationsContext";
@@ -12,16 +12,38 @@ import { GameView } from "../game/GameView";
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
-  const { isActive: gameActive, showWarp, showGame, completeGameSequence, endgameDeciding, endgameOutcome, miningActive } =
+  const { isActive: gameActive, showWarp, showGame, completeGameSequence, endgameDeciding, endgameOutcome } =
     useGameSession();
   const navigate = useNavigate();
   const [terminalCollapsed, setTerminalCollapsed] = useState(false);
+  const [terminalHeight, setTerminalHeight] = useState(30); // vh
+  const dragRef = useRef<{ startY: number; startHeight: number } | null>(null);
 
   useEffect(() => {
     if (isAuthenticated) {
       void refresh();
     }
   }, [isAuthenticated, refresh]);
+
+  useEffect(() => {
+    const onMove = (event: MouseEvent) => {
+      if (!dragRef.current) return;
+      const { startY, startHeight } = dragRef.current;
+      const delta = startY - event.clientY; // dragging up increases height
+      const vhDelta = (delta / window.innerHeight) * 100;
+      const nextHeight = Math.min(60, Math.max(30, startHeight + vhDelta));
+      setTerminalHeight(nextHeight);
+    };
+    const onUp = () => {
+      dragRef.current = null;
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, []);
 
   function openProfile() {
     navigate("/me");
@@ -79,8 +101,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {showGame || gameActive ? (
                   <div className="game-stage">
                     <GameView />
-                    {!endgameDeciding && !endgameOutcome && !miningActive && (
-                      <div className={`terminal-overlay ${terminalCollapsed ? "collapsed" : ""}`}>
+                    {!endgameDeciding && !endgameOutcome && (
+                      <div
+                        className={`terminal-overlay ${terminalCollapsed ? "collapsed" : ""}`}
+                        style={
+                          terminalCollapsed
+                            ? undefined
+                            : { height: `${terminalHeight}vh`, maxHeight: `${terminalHeight}vh`, minHeight: `${terminalHeight}vh` }
+                        }
+                      >
+                        <div
+                          className="terminal-resizer"
+                          onMouseDown={e => {
+                            dragRef.current = { startY: e.clientY, startHeight: terminalHeight };
+                          }}
+                        />
                         <button
                           className="terminal-toggle"
                           onClick={() => setTerminalCollapsed(prev => !prev)}

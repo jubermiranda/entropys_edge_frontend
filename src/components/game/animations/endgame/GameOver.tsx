@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./endgame.css";
 import { Activity, AlertTriangle, ArrowRight, Flame, ShieldOff, WifiOff } from "lucide-react";
 
@@ -7,6 +7,21 @@ export function GameOver({ onExit }: { onExit: () => void }) {
   const [percent, setPercent] = useState(0);
   const [logs, setLogs] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const addLog = useCallback((text: string) => {
+    setLogs(prev => [ ...prev.slice(-4), `> ${text}` ]);
+  }, []);
+
+  const delay = useCallback((ms: number) => new Promise(res => setTimeout(res, ms)), []);
+
+  const triggerShake = useCallback(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+    setTimeout(() => el.classList.remove("shake"), 1500);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,23 +52,7 @@ export function GameOver({ onExit }: { onExit: () => void }) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const addLog = (text: string) => {
-    setLogs(prev => [ ...prev.slice(-4), `> ${text}` ]);
-  };
-
-  const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
-  const triggerShake = () => {
-    const el = containerRef.current;
-    if (!el) return;
-    el.classList.remove("shake");
-    void el.offsetWidth;
-    el.classList.add("shake");
-    setTimeout(() => el.classList.remove("shake"), 1500);
-  };
+  }, [addLog, delay, triggerShake]);
 
   const isCritical = phase === 1;
   const isDead = phase === 2;

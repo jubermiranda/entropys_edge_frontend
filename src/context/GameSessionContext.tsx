@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { GameEngine } from "../engine/GameEngine";
 import { initialGameState, type GameState, type LocationName, type ViewMode } from "../engine/models/GameState";
 import type { CommandResult } from "../engine/models/Commands";
@@ -13,21 +13,22 @@ interface GameSessionContextValue {
   pendingOutcome?: "win" | "lose";
   dialogues: Record<LocationName, string[]>;
   miningActive: boolean;
-  analyzingSample?: string;
+  miningResult?: { outcome: "success" | "failure"; oreId?: string; batchKey?: string };
+  analyzingSample?: { id: string; immediate?: boolean };
   transitioningTo?: LocationName;
   resetEndgame: () => void;
-  startGameSequence: () => void;
+  startGameSequence: () => Promise<void>;
   completeGameSequence: () => void;
   completeEndgame: () => void;
   advanceDialogue: (location: LocationName) => void;
   startMining: () => void;
-  completeMining: (outcome: "success" | "failure", sampleId?: string) => void;
+  completeMining: () => void;
   completeAnalyze: () => void;
   addDialogue: (location: LocationName, line: string) => void;
   inspectView?: { id: string };
   setInspectView: (payload?: { id: string }) => void;
   commitLocation: (target: LocationName) => void;
-  handleGameCommand: (input: string) => CommandResult;
+  handleGameCommand: (input: string) => Promise<CommandResult>;
   setViewMode: (viewMode: ViewMode, viewData?: unknown) => void;
 }
 
@@ -35,23 +36,22 @@ const GameSessionContext = createContext<GameSessionContextValue | undefined>(un
 
 const initialDialogues: Record<LocationName, string[]> = {
   BRIDGE: [
-    "Operador, desculpa te acordar assim, mas temos uma emergência. Sou a Capitã K.",
-    "Estamos em órbita de Kepler-186f. Um acidente drenou quase todo o combustível e uma tempestade hostil está chegando.",
-    "Alyie está na superfície comandando a extração de matéria exótica.",
-    "A equipe de pesquisa está tentando gerar combustível das amostras. Vá até Alyie, garanta um lote seguro e siga para o laboratório.",
-    "O laboratório vai te orientar na validação. Só traga para a sala de comando quando tivermos certeza de que o reator vai aceitar.",
+    "Imediato, acorde! Temos luz vermelha em todos os painéis. Um acidente drenou o reator e a gravidade de Kepler-186f está nos puxando.",
+    "A única chance é usar a matéria bruta lá de baixo, mas é uma aposta arriscada: o minério é instável. Se errarmos a composição, a nave explode.",
+    "O plano é simples: Vá para a superfície do planeta pra ajudar a Alyie a extrair o minério. Leve o contêiner para o laboratório e faça o Dr. Dinbours processar a estabilidade.",
+    "Não volte aqui até ter certeza absoluta que o combustível é seguro. Agora vá, mexa-se!",
   ],
   LAB: [
-    "Operador? Aqui é Dinbours W., ciência e contenção. Bem-vindo ao laboratório.",
-    "Estamos triando minérios trazidos da superfície. É muito arriscado usar eles no reator sem uma análise rigorosa",
-    "Vamos isolar os candidatos mais promissores. Preciso que você valide os padrões enquanto ajusto as matrizes.",
-    "Quando encontrar um lote viável, registre-o e reporte de volta à Capitã. Sem autorização dela, nada entra no núcleo.",
+    "Quem deixou a porta aberta? Ah... é você. Não toque em nada, estou calibrando o espectrômetro.",
+    "A Capitã quer jogar pedras no núcleo. Loucura. Essa matéria transita entre estados de forma caótica. Tentar simular cada variação na força bruta levaria décadas de processamento. Se estabilizar em lixo, viramos poeira cósmica.",
+    "Não temos tempo para tentativa e erro. Precisamos de algo mais eficiente. Isso é um problema clássico de Cadeias de Markov, você deveria ter aprendido isso na academia.",
+    "E Imediato... se o gráfico mostrar que vai virar lixo, descarte. Não me faça perder tempo autorizando suicídio.",
   ],
   SURFACE: [
-    "Equipe de extração online. Sou Alyie Reyes, comando de campo.",
-    "Tempestade elétrica se aproximando — nosso perfurador precisa terminar antes que os relâmpagos derretam os sensores.",
-    "Se achar um minério que não exploda ao toque, priorize. Preciso de algo que o laboratório não descarte imediatamente.",
-    "Assim que tiver amostra promissora, registre e envie o lote. Depois vá ao laboratório para validar antes de subir para a sala de comando.",
+    "Olha só quem desceu da torre de marfim! Bem-vindo à lama, Imediato. Cuidado onde pisa.",
+    "Estamos correndo contra o relógio. Essa tempestade magnética vai fritar meus drones em breve, mas os sensores sísmicos estão gritando que tem coisa boa aqui.",
+    "Meus rapazes estão exaustos, preciso de alguém com reflexos rápidos para coordenar a broca. Quer fazer as honras? vamos ver o que a gente desenterra.",
+    "Se acharmos algo que não brilhe verde-radioativo, pegue o código do pacote e corra pro Dr. Dinbours. Boa sorte na subida!",
   ],
 };
 
@@ -63,6 +63,7 @@ function cloneDialogues() {
   };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function GameSessionProvider({ children }: { children: React.ReactNode }) {
   const engineRef = useRef<GameEngine | null>(null);
   const [state, setState] = useState<GameState>(initialGameState());
@@ -74,15 +75,32 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
   const [dialogues, setDialogues] = useState<Record<LocationName, string[]>>(cloneDialogues());
   const [miningActive, setMiningActive] = useState(false);
-  const [analyzingSample, setAnalyzingSample] = useState<string | undefined>(undefined);
+  const [miningResult, setMiningResult] = useState<{ outcome: "success" | "failure"; oreId?: string; batchKey?: string } | undefined>(undefined);
+  const [analyzingSample, setAnalyzingSample] = useState<{ id: string; immediate?: boolean } | undefined>(undefined);
   const [inspectView, setInspectView] = useState<{ id: string } | undefined>(undefined);
   const [transitioningTo, setTransitioningTo] = useState<LocationName | undefined>(undefined);
+  const processingCompleteRef = useRef(false);
+  const processTimerRef = useRef<number | null>(null);
+  const labBatchPromptRef = useRef(false);
 
-  const startGameSequence = () => {
-    engineRef.current = new GameEngine();
-    setState(initialGameState());
+  const clearProcessTimer = () => {
+    if (processTimerRef.current) {
+      window.clearTimeout(processTimerRef.current);
+      processTimerRef.current = null;
+    }
+  };
+
+  const startGameSequence = async () => {
+    clearProcessTimer();
+    processingCompleteRef.current = false;
+    labBatchPromptRef.current = false;
+    const engine = new GameEngine();
+    engineRef.current = engine;
+    const newState = await engine.startNewGame();
+    setState(newState);
     setIsActive(true);
     setShowWarp(true);
+    setShowGame(false);
     setEndgameOutcome(undefined);
     setPendingOutcome(undefined);
     setEndgameDeciding(false);
@@ -90,18 +108,36 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setMiningActive(false);
   };
 
-  const handleGameCommand = (input: string): CommandResult => {
+  const handleGameCommand = async (input: string): Promise<CommandResult> => {
     const engine = engineRef.current;
     if (!engine) {
       return { success: false, terminalOutput: "[SYS] initialize mission first with init" };
     }
     const prevLocation = state.currentLocation;
-    const result = engine.handle(input);
+    const result = await engine.handle(input);
+    const pendingState = result.newState ? { ...state, ...(result.newState as Partial<GameState>) } : state;
+    const hasPendingBatch = (pendingState.batches ?? []).some(b => b.ores.length > 0);
+    const hadPrompt = labBatchPromptRef.current;
+    labBatchPromptRef.current = hasPendingBatch;
     if (result.newState) {
-      if (result.newState.currentLocation && result.newState.currentLocation !== prevLocation) {
-        setDialogues(prev => ({ ...prev, [prevLocation]: [] }));
+      const newState = result.newState as Partial<GameState>;
+      if ((newState as any).missionExit) {
+        resetEndgame();
+        return result;
       }
-      setState(prev => ({ ...prev, ...result.newState }));
+      if (newState.currentLocation && newState.currentLocation !== prevLocation) {
+        setDialogues(prev => ({
+          ...prev,
+          [prevLocation]: [ ...(initialDialogues[prevLocation] ?? []) ],
+        }));
+      }
+      setState(prev => ({ ...prev, ...newState }));
+    }
+    if (pendingState.currentLocation === "LAB" && hasPendingBatch && !hadPrompt) {
+      setDialogues(prev => ({
+        ...prev,
+        LAB: [ "Parece que você tem amostras novas pra mim. Destrave o lote pra eu poder começar as análises." ],
+      }));
     }
     if (result.pendingLocation && result.pendingLocation !== prevLocation) {
       setTransitioningTo(result.pendingLocation);
@@ -111,18 +147,45 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       setEndgameDeciding(true);
     }
     if (result.action?.type === "mine") {
+      setMiningResult(result.action.payload);
       setMiningActive(true);
     }
     if (result.action?.type === "analyze") {
-      setAnalyzingSample(result.action.payload.id);
+      setAnalyzingSample({ id: result.action.payload.id, immediate: result.action.payload.immediate });
     }
     if (result.view?.type === "inspect") {
-      setInspectView({ id: result.view.payload.id });
+      const payload = result.view.payload as { id: string };
+      setInspectView({ id: payload.id });
+    }
+    if (result.action?.type === "auto_process") {
+      // NPC dialog when starting processing a new batch
+      processingCompleteRef.current = false;
+      const delay = result.action.payload.delayMs;
+      clearProcessTimer();
+      const timerId = window.setTimeout(async () => {
+        try {
+          if (!engineRef.current) return;
+          const nextState = await engineRef.current.processAllOres();
+          setState(prev => ({ ...prev, inventory: nextState.inventory }));
+          labBatchPromptRef.current = false;
+          if (!processingCompleteRef.current) {
+            setDialogues(prev => ({ ...prev, LAB: [ "Terminei de processar as amostras que você trouxe. Pode analisar." ] }));
+            processingCompleteRef.current = true;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+        processTimerRef.current = null;
+      }, delay);
+      processTimerRef.current = timerId;
     }
     return result;
   };
 
   const resetEndgame = () => {
+    clearProcessTimer();
+    processingCompleteRef.current = false;
+    labBatchPromptRef.current = false;
     setEndgameOutcome(undefined);
     setPendingOutcome(undefined);
     setEndgameDeciding(false);
@@ -131,6 +194,10 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     engineRef.current = null;
     setState(initialGameState());
   };
+
+  useEffect(() => {
+    return () => clearProcessTimer();
+  }, []);
 
   const completeGameSequence = () => {
     setShowWarp(false);
@@ -157,29 +224,14 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setMiningActive(true);
   };
 
-  const completeMining = (outcome: "success" | "failure", sampleId?: string) => {
+  const completeMining = () => {
     setMiningActive(false);
-    if (outcome === "success" && sampleId) {
-      setState(prev => {
-        const hasBatches = (prev.batches ?? []).length > 0;
-        if (!hasBatches) {
-          const newBatchId = `batch_${Math.floor(Math.random() * 9000 + 1000)}`;
-          const batches = [ { id: newBatchId, samples: [sampleId] } ];
-          engineRef.current?.mergeState({ batches });
-          return { ...prev, batches };
-        }
-        const batches = prev.batches.map((batch, idx) =>
-          idx === prev.batches.length - 1 ? { ...batch, samples: [ ...batch.samples, sampleId ] } : batch,
-        );
-        engineRef.current?.mergeState({ batches });
-        return { ...prev, batches };
-      });
-    }
+    setMiningResult(undefined);
   };
 
   const completeAnalyze = () => {
     if (analyzingSample) {
-      setInspectView({ id: analyzingSample });
+      setInspectView({ id: analyzingSample.id });
     }
     setAnalyzingSample(undefined);
   };
@@ -189,7 +241,14 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   };
 
   const commitLocation = (target: LocationName) => {
-    setState(prev => ({ ...prev, currentLocation: target }));
+    setState(prev => {
+      const prevLocation = prev.currentLocation;
+      const updatedDialogues =
+        prevLocation === target
+          ? prev.dialogues
+          : { ...prev.dialogues, [prevLocation]: [ ...(initialDialogues[prevLocation] ?? []) ] };
+      return { ...prev, currentLocation: target, dialogues: updatedDialogues };
+    });
     engineRef.current?.mergeState({ currentLocation: target });
     setTransitioningTo(undefined);
   };
@@ -199,50 +258,34 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     engineRef.current?.mergeState({ viewMode, viewData });
   };
 
-  const value = useMemo(
-    () => ({
-      state,
-      isActive,
-      showWarp,
-      showGame,
-      endgameDeciding,
-      endgameOutcome,
-      pendingOutcome,
-      dialogues,
-      miningActive,
-      analyzingSample,
-      transitioningTo,
-      resetEndgame,
-      startGameSequence,
-      completeGameSequence,
-      completeEndgame,
-      advanceDialogue,
-      startMining,
-      completeMining,
-      completeAnalyze,
-      addDialogue,
-      commitLocation,
-      inspectView,
-      setInspectView,
-      handleGameCommand,
-      setViewMode,
-    }),
-    [
-      state,
-      isActive,
-      showWarp,
-      showGame,
-      endgameDeciding,
-      endgameOutcome,
-      pendingOutcome,
-      dialogues,
-      miningActive,
-      analyzingSample,
-      transitioningTo,
-      inspectView,
-      setViewMode,
-    ],
-  );
+  const value: GameSessionContextValue = {
+    state,
+    isActive,
+    showWarp,
+    showGame,
+    endgameDeciding,
+    endgameOutcome,
+    pendingOutcome,
+    dialogues,
+    miningActive,
+    miningResult,
+    analyzingSample,
+    transitioningTo,
+    resetEndgame,
+    startGameSequence,
+    completeGameSequence,
+    completeEndgame,
+    advanceDialogue,
+    startMining,
+    completeMining,
+    completeAnalyze,
+    addDialogue,
+    commitLocation,
+    inspectView,
+    setInspectView,
+    handleGameCommand,
+    setViewMode,
+  };
 
   return <GameSessionContext.Provider value={value}>{children}</GameSessionContext.Provider>;
 }

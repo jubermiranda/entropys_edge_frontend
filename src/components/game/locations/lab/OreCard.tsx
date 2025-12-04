@@ -1,19 +1,14 @@
 // frontend/src/components/game/locations/lab/OreCard.tsx
 
 import React from "react";
-
-export type Ore = {
-  id: string;
-  name: string;
-  status: "raw" | "processed" | "analyzed" | string;
-};
+import type { OreSummary } from "../../../../engine/models/entities";
 
 interface OreCardProps {
-  ore: Ore;
+  ore: OreSummary;
 }
 
 const OreCard: React.FC<OreCardProps> = ({ ore }) => {
-  const getStatusStyles = (status: Ore["status"]) => {
+  const getStatusStyles = (status: OreSummary["status"]) => {
     switch (status) {
       case "raw":
         return {
@@ -76,8 +71,16 @@ const OreCard: React.FC<OreCardProps> = ({ ore }) => {
 
   return (
     <div style={cardStyle} onClick={handleClick} className="ore-card">
-      <div style={nameStyle}>{ore.name}</div>
-      <div style={statusTagStyle}>{ore.status}</div>
+      <div style={nameStyle}>{ore.name || ore.id}</div>
+      <div style={statusTagStyle}>
+        {ore.status === "processing" ? (
+          <span className="loading-dots">
+            processing<span className="dots">...</span>
+          </span>
+        ) : (
+          ore.status
+        )}
+      </div>
     </div>
   );
 };

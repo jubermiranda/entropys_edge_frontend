@@ -12,11 +12,15 @@ export class SurfaceLocation extends BaseLocation {
     if (ctx.name === "mine") {
       const batches = _state.batches ?? [];
       const currentBatch = batches.length > 0 ? batches[batches.length - 1] : undefined;
-      const batchFull = currentBatch ? (currentBatch.samples?.length ?? 0) >= 6 : false;
+      const batchFull = currentBatch ? (currentBatch.ores?.length ?? 0) >= 6 : false;
       if (batchFull) {
         return { success: false, terminalOutput: "[SURFACE] o batch atual está cheio. Leve ao laboratório para prosseguir." };
       }
-      return { success: true, terminalOutput: "[SURFACE] perfuratriz iniciada...", action: { type: "mine" } };
+      return {
+        success: true,
+        terminalOutput: "[SURFACE] perfuratriz iniciada...",
+        action: { type: "mine", payload: { outcome: "success" } },
+      };
     }
     if (ctx.name === "batch" && ctx.args[0] === "status") {
       const batches = _state.batches ?? [];
@@ -26,8 +30,8 @@ export class SurfaceLocation extends BaseLocation {
       const current = batches[batches.length - 1];
       const lines = [
         "batch status",
-        `  ores (${current.samples.length}/6) [key: ${current.id}]`,
-        ...current.samples.map(id => `  ${id}`),
+        `  ores (${current.ores.length}/6) [key: ${current.key}]`,
+        ...current.ores.map(entry => `  ${entry.id}`),
       ];
       return { success: true, terminalOutput: lines.join("\n") };
     }

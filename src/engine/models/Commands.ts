@@ -9,7 +9,9 @@ export interface CommandResult {
   terminalOutput?: string;
   newState?: Record<string, unknown>;
   outcome?: "win" | "lose";
-  action?: { type: "mine" } | { type: "analyze"; payload: { id: string } };
-  view?: { type: "inspect"; payload: any };
+  action?: { type: "mine"; payload: { outcome: "success" | "failure"; oreId?: string; batchKey?: string } }
+    | { type: "analyze"; payload: { id: string } }
+    | { type: "auto_process"; payload: { delayMs: number } };
+  view?: { type: "inspect"; payload: unknown };
   pendingLocation?: "BRIDGE" | "SURFACE" | "LAB";
 }

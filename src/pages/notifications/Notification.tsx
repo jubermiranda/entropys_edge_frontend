@@ -51,7 +51,7 @@ export function NotificationDetailPage() {
         setError("Não foi possível carregar a notificação");
       }
     })();
-  }, [id]);
+  }, [id, markViewed]);
 
   return (
     <div className="home-shell">

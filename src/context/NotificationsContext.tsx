@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { http } from "../api/client";
 import { useAuth } from "./AuthContext";
 
@@ -10,11 +11,12 @@ interface NotificationContextValue {
 
 const NotificationsContext = createContext<NotificationContextValue | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function NotificationsProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
       const res = await http.get("/notifications");
@@ -26,7 +28,7 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     } catch (err) {
       console.error("Failed to load notifications", err);
     }
-  };
+  }, [isAuthenticated]);
 
   const markViewed = () => {
     setUnreadCount(prev => (prev > 0 ? prev - 1 : 0));
@@ -34,11 +36,12 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
 
   useEffect(() => {
     if (!isAuthenticated) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUnreadCount(0);
       return;
     }
     void refresh();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, refresh]);
 
   return (
     <NotificationsContext.Provider value={{ unreadCount, refresh, markViewed }}>

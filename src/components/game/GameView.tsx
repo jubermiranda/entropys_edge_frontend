@@ -11,7 +11,7 @@ import { SurfaceMining } from "./animations/mining/SurfaceMining";
 import { InspectGraph } from "./animations/inspect/InspectGraph";
 import { LocationTransition } from "./animations/transition/LocationTransition";
 import InventoryOverlay from "./locations/lab/InventoryOverlay";
-import type { Ore } from "./locations/lab/OreCard";
+import type { OreSummary } from "../../engine/models/entities";
 import { LabAnalyze } from "./animations/analyze/LabAnalyze";
 
 export function GameView() {
@@ -21,6 +21,7 @@ export function GameView() {
     pendingOutcome,
     endgameDeciding,
     miningActive,
+    miningResult,
     analyzingSample,
     inspectView,
     setInspectView,
@@ -65,7 +66,7 @@ export function GameView() {
       <div className="game-card">{renderLocation()}</div>
       {state.viewMode === "INVENTORY_OVERLAY" && (
         <InventoryOverlay
-          ores={(state.viewData as Ore[]) ?? []}
+          ores={state.inventory}
           onClose={() => setViewMode("DEFAULT", undefined)}
         />
       )}
@@ -74,10 +75,11 @@ export function GameView() {
       )}
       {endgameOutcome === "win" && <GameWin onExit={exitToHome} />}
       {endgameOutcome === "lose" && <GameOver onExit={exitToHome} />}
-      {miningActive && <SurfaceMining onComplete={completeMining} />}
+      {miningActive && <SurfaceMining onComplete={completeMining} result={miningResult} />}
       {analyzingSample && (
         <LabAnalyze
-          oreId={analyzingSample}
+          oreId={analyzingSample.id}
+          initialPhase={analyzingSample.immediate ? "done" : "processing"}
           onComplete={() => completeAnalyze()}
         />
       )}

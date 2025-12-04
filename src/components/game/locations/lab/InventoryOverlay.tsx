@@ -2,7 +2,7 @@
 
 import React from "react";
 import OreCard from "./OreCard";
-import type { Ore } from "./OreCard";
+import type { OreSummary } from "../../../../engine/models/entities";
 
 const overlayStyle: React.CSSProperties = {
   position: "fixed",
@@ -66,7 +66,7 @@ const subtitleStyle: React.CSSProperties = {
 };
 
 interface InventoryOverlayProps {
-  ores: Ore[];
+  ores: OreSummary[];
   onClose: () => void;
 }
 

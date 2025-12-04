@@ -32,6 +32,8 @@ function resolveAuthPayload(payload: unknown): { user?: User; accessToken?: stri
   return { user: { id: user.id, email: user.email, name: user.name }, accessToken };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
+// eslint-disable-next-line react-refresh/only-export-components
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);

@@ -1,24 +1,32 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import "./LabAnalyze.css";
 import { Brain, Cpu, Activity } from "lucide-react";
 
 interface LabAnalyzeProps {
   oreId: string;
+  initialPhase?: "processing" | "done";
   onComplete: () => void;
 }
 
-export function LabAnalyze({ oreId, onComplete }: LabAnalyzeProps) {
+export function LabAnalyze({ oreId, onComplete, initialPhase = "processing" }: LabAnalyzeProps) {
   const [progress, setProgress] = useState(0);
-  const [phase, setPhase] = useState<"processing" | "done">("processing");
-  const logsRef = useRef<string[]>([
-    "[LAB] iniciando pipeline markoviano...",
-    "[SYS] carregando matriz de transição...",
-  ]);
-  const [, force] = useState(0);
+  const [phase, setPhase] = useState<"processing" | "done">(initialPhase);
+  const [logs, setLogs] = useState<string[]>(() =>
+    initialPhase === "done"
+      ? [ "[OK] probabilidades calculadas." ]
+      : [ "[LAB] iniciando pipeline markoviano...", "[SYS] carregando matriz de transição..." ]
+  );
 
-  const logs = useMemo(() => logsRef.current, []);
+  const pushLog = (text: string) => {
+    setLogs(prev => [ ...prev.slice(-6), text ]);
+  };
 
   useEffect(() => {
+    if (initialPhase === "done") {
+      setProgress(100);
+      setPhase("done");
+      return;
+    }
     let current = 0;
     const timer = window.setInterval(() => {
       const jitter = 6 + Math.random() * 10;
@@ -34,12 +42,7 @@ export function LabAnalyze({ oreId, onComplete }: LabAnalyzeProps) {
       }
     }, 110);
     return () => window.clearInterval(timer);
-  }, []);
-
-  const pushLog = (text: string) => {
-    logsRef.current = [...logsRef.current.slice(-6), text];
-    force(v => v + 1);
-  };
+  }, [initialPhase]);
 
   return (
     <div className="lab-analyze-overlay">
@@ -77,7 +80,7 @@ export function LabAnalyze({ oreId, onComplete }: LabAnalyzeProps) {
             <div className="icon-wrap">
               <Brain size={28} />
             </div>
-            <p>Matriz de probabilidade gerada.</p>
+            <p>Matriz de probabilidade carregada.</p>
             <button className="analyze-action" onClick={onComplete}>Visualizar</button>
           </div>
         )}

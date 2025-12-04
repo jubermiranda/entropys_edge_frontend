@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 type ThemeName = "synthwave";
@@ -45,6 +46,7 @@ function applyThemeVariables(vars: Record<string, string>) {
   });
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeName, setThemeName] = useState<ThemeName>("synthwave");
 

@@ -378,13 +378,11 @@ label.field input:focus {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 30vh;
-  max-height: 320px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: rgba(0, 0, 0, 0.6);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), var(--shadow-glow);
-  transition: height 0.2s ease, max-height 0.2s ease;
+  transition: height 0.2s ease, max-height 0.2s ease, min-height 0.2s ease;
   padding-top: 32px;
   overflow: hidden;
 }
@@ -406,6 +404,16 @@ label.field input:focus {
   cursor: pointer;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+.terminal-resizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  cursor: row-resize;
+  z-index: 2;
 }
 
 .auth-header {
