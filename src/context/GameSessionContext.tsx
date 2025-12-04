@@ -13,6 +13,7 @@ interface GameSessionContextValue {
   pendingOutcome?: "win" | "lose";
   dialogues: Record<LocationName, string[]>;
   miningActive: boolean;
+  analyzingSample?: string;
   transitioningTo?: LocationName;
   resetEndgame: () => void;
   startGameSequence: () => void;
@@ -21,6 +22,7 @@ interface GameSessionContextValue {
   advanceDialogue: (location: LocationName) => void;
   startMining: () => void;
   completeMining: (outcome: "success" | "failure", sampleId?: string) => void;
+  completeAnalyze: () => void;
   addDialogue: (location: LocationName, line: string) => void;
   inspectView?: { id: string };
   setInspectView: (payload?: { id: string }) => void;
@@ -72,6 +74,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
   const [dialogues, setDialogues] = useState<Record<LocationName, string[]>>(cloneDialogues());
   const [miningActive, setMiningActive] = useState(false);
+  const [analyzingSample, setAnalyzingSample] = useState<string | undefined>(undefined);
   const [inspectView, setInspectView] = useState<{ id: string } | undefined>(undefined);
   const [transitioningTo, setTransitioningTo] = useState<LocationName | undefined>(undefined);
 
@@ -109,6 +112,9 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     }
     if (result.action?.type === "mine") {
       setMiningActive(true);
+    }
+    if (result.action?.type === "analyze") {
+      setAnalyzingSample(result.action.payload.id);
     }
     if (result.view?.type === "inspect") {
       setInspectView({ id: result.view.payload.id });
@@ -171,6 +177,13 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     }
   };
 
+  const completeAnalyze = () => {
+    if (analyzingSample) {
+      setInspectView({ id: analyzingSample });
+    }
+    setAnalyzingSample(undefined);
+  };
+
   const addDialogue = (location: LocationName, line: string) => {
     setDialogues(prev => ({ ...prev, [location]: [ line, ...(prev[location] ?? []) ] }));
   };
@@ -197,6 +210,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       pendingOutcome,
       dialogues,
       miningActive,
+      analyzingSample,
       transitioningTo,
       resetEndgame,
       startGameSequence,
@@ -205,6 +219,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       advanceDialogue,
       startMining,
       completeMining,
+      completeAnalyze,
       addDialogue,
       commitLocation,
       inspectView,
@@ -222,6 +237,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       pendingOutcome,
       dialogues,
       miningActive,
+      analyzingSample,
       transitioningTo,
       inspectView,
       setViewMode,

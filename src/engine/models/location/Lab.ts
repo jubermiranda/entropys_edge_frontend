@@ -50,25 +50,15 @@ export class LabLocation extends BaseLocation {
       };
     }
 
-    if (ctx.name === "inspect") {
+    if (ctx.name === "analyze") {
       const target = ctx.args[0];
-      if (!target) return { success: false, terminalOutput: "uso: inspect <id>" };
+      if (!target) return { success: false, terminalOutput: "uso: analyze <id>" };
       const found = inventory.find(item => item.id === target);
       if (!found) return { success: false, terminalOutput: "[LAB] amostra não encontrada no inventário." };
-      if (found.state !== "processed") {
-        return { success: false, terminalOutput: "[LAB] amostra ainda não processada. use: process <id>" };
-      }
       return {
         success: true,
-        terminalOutput: `[LAB] ${target} validado. carregando visualizador...`,
-        view: { type: "inspect", payload: { id: target } },
-      };
-    }
-
-    if (ctx.name === "get" && ctx.args[0] === "algorithm") {
-      return {
-        success: true,
-        terminalOutput: "[LAB] protocolo de processamento carregado. use: process <id>",
+        terminalOutput: `[LAB] analisando ${target} com protocolo Markov...`,
+        action: { type: "analyze", payload: { id: target } },
       };
     }
 
@@ -104,8 +94,7 @@ export class LabLocation extends BaseLocation {
       "  unlock <key>              liberar batch para o laboratório",
       "  inventory                 listar amostras no laboratório",
       "  process <id>              processar amostra raw",
-      "  get algorithm             carregar protocolo de processamento",
-      "  inspect <id>              inspecionar amostra processada",
+      "  analyze <id>              processar e inspecionar amostra",
     ].join("\n");
   }
 }

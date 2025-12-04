@@ -12,6 +12,7 @@ import { InspectGraph } from "./animations/inspect/InspectGraph";
 import { LocationTransition } from "./animations/transition/LocationTransition";
 import InventoryOverlay from "./locations/lab/InventoryOverlay";
 import type { Ore } from "./locations/lab/OreCard";
+import { LabAnalyze } from "./animations/analyze/LabAnalyze";
 
 export function GameView() {
   const {
@@ -20,6 +21,7 @@ export function GameView() {
     pendingOutcome,
     endgameDeciding,
     miningActive,
+    analyzingSample,
     inspectView,
     setInspectView,
     transitioningTo,
@@ -27,6 +29,7 @@ export function GameView() {
     completeEndgame,
     resetEndgame,
     completeMining,
+    completeAnalyze,
     setViewMode,
   } = useGameSession();
   const navigate = useNavigate();
@@ -72,6 +75,12 @@ export function GameView() {
       {endgameOutcome === "win" && <GameWin onExit={exitToHome} />}
       {endgameOutcome === "lose" && <GameOver onExit={exitToHome} />}
       {miningActive && <SurfaceMining onComplete={completeMining} />}
+      {analyzingSample && (
+        <LabAnalyze
+          oreId={analyzingSample}
+          onComplete={() => completeAnalyze()}
+        />
+      )}
       {transitioningTo && (
         <LocationTransition
           target={transitioningTo}
