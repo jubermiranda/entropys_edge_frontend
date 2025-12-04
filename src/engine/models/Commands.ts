@@ -9,7 +9,7 @@ export interface CommandResult {
   terminalOutput?: string;
   newState?: Record<string, unknown>;
   outcome?: "win" | "lose";
-  action?: { type: "mine" };
+  action?: { type: "mine" } | { type: "analyze"; payload: { id: string } };
   view?: { type: "inspect"; payload: any };
   pendingLocation?: "BRIDGE" | "SURFACE" | "LAB";
 }

@@ -1,5 +1,5 @@
 export type LocationName = "BRIDGE" | "SURFACE" | "LAB";
-export type ViewMode = "DEFAULT" | "ORE_LIST" | "GRAPH_VISUALIZER" | "MISSION_BRIEFING";
+export type ViewMode = "DEFAULT" | "ORE_LIST" | "GRAPH_VISUALIZER" | "MISSION_BRIEFING" | "INVENTORY_OVERLAY";
 
 export interface GameState {
   currentLocation: LocationName;

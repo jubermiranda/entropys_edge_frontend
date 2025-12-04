@@ -1,7 +1,7 @@
-import { useGameSession } from "../../../context/GameSessionContext";
+import { useGameSession } from "../../../../context/GameSessionContext";
 import "./SurfaceView.css";
-import surfaceImage from "../../../assets/surfaceView.png";
-import commanderAlyie from "../../../assets/commander_alyie.png";
+import surfaceImage from "../../../../assets/surfaceView.png";
+import commanderAlyie from "../../../../assets/commander_alyie.png";
 
 export function SurfaceView() {
   const { dialogues, advanceDialogue, state } = useGameSession();

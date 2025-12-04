@@ -1,7 +1,7 @@
-import { useGameSession } from "../../../context/GameSessionContext";
+import { useGameSession } from "../../../../context/GameSessionContext";
 import "./LabView.css";
-import labImage from "../../../assets/labView.png";
-import scientistDinbours from "../../../assets/scientist_dinbours_d.png";
+import labImage from "../../../../assets/labView.png";
+import scientistDinbours from "../../../../assets/scientist_dinbours_d.png";
 
 export function LabView() {
   const { state, dialogues, advanceDialogue } = useGameSession();

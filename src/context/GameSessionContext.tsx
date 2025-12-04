@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useRef, useState } from "react";
 import { GameEngine } from "../engine/GameEngine";
-import { initialGameState, type GameState, type LocationName } from "../engine/models/GameState";
+import { initialGameState, type GameState, type LocationName, type ViewMode } from "../engine/models/GameState";
 import type { CommandResult } from "../engine/models/Commands";
 
 interface GameSessionContextValue {
@@ -26,6 +26,7 @@ interface GameSessionContextValue {
   setInspectView: (payload?: { id: string }) => void;
   commitLocation: (target: LocationName) => void;
   handleGameCommand: (input: string) => CommandResult;
+  setViewMode: (viewMode: ViewMode, viewData?: unknown) => void;
 }
 
 const GameSessionContext = createContext<GameSessionContextValue | undefined>(undefined);
@@ -180,6 +181,11 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setTransitioningTo(undefined);
   };
 
+  const setViewMode = (viewMode: ViewMode, viewData?: unknown) => {
+    setState(prev => ({ ...prev, viewMode, viewData }));
+    engineRef.current?.mergeState({ viewMode, viewData });
+  };
+
   const value = useMemo(
     () => ({
       state,
@@ -204,6 +210,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       inspectView,
       setInspectView,
       handleGameCommand,
+      setViewMode,
     }),
     [
       state,
@@ -217,6 +224,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       miningActive,
       transitioningTo,
       inspectView,
+      setViewMode,
     ],
   );
 

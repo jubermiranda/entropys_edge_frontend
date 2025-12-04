@@ -1,15 +1,17 @@
 import "./GameView.css";
 import { useNavigate } from "react-router-dom";
 import { useGameSession } from "../../context/GameSessionContext";
-import { BridgeView } from "./views/BridgeView";
-import { SurfaceView } from "./views/SurfaceView";
-import { LabView } from "./views/LabView";
+import { BridgeView } from "./locations/bridge/BridgeView";
+import { SurfaceView } from "./locations/surface/SurfaceView";
+import { LabView } from "./locations/lab/LabView";
 import { EndGameDecide } from "./animations/endgame/EndGameDecide";
 import { GameWin } from "./animations/endgame/GameWin";
 import { GameOver } from "./animations/endgame/GameOver";
 import { SurfaceMining } from "./animations/mining/SurfaceMining";
 import { InspectGraph } from "./animations/inspect/InspectGraph";
 import { LocationTransition } from "./animations/transition/LocationTransition";
+import InventoryOverlay from "./locations/lab/InventoryOverlay";
+import type { Ore } from "./locations/lab/OreCard";
 
 export function GameView() {
   const {
@@ -25,6 +27,7 @@ export function GameView() {
     completeEndgame,
     resetEndgame,
     completeMining,
+    setViewMode,
   } = useGameSession();
   const navigate = useNavigate();
 
@@ -57,6 +60,12 @@ export function GameView() {
   return (
     <div className="game-container">
       <div className="game-card">{renderLocation()}</div>
+      {state.viewMode === "INVENTORY_OVERLAY" && (
+        <InventoryOverlay
+          ores={(state.viewData as Ore[]) ?? []}
+          onClose={() => setViewMode("DEFAULT", undefined)}
+        />
+      )}
       {endgameDeciding && pendingOutcome && (
         <EndGameDecide outcome={pendingOutcome} onComplete={completeEndgame} />
       )}

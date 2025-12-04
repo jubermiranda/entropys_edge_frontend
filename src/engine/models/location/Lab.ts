@@ -13,6 +13,18 @@ export class LabLocation extends BaseLocation {
     const inventory = (state.inventory as Array<{ id: string; state?: string }> | undefined) ?? [];
 
     if (ctx.name === "inventory") {
+      if (ctx.args.includes("--show")) {
+        const mockOres = inventory.map(item => ({
+          id: item.id,
+          name: item.id,
+          status: item.state ?? "raw",
+        }));
+        return {
+          success: true,
+          newState: { viewMode: "INVENTORY_OVERLAY", viewData: mockOres },
+        };
+      }
+
       if (inventory.length === 0) {
         return { success: true, terminalOutput: "[LAB] inventário vazio." };
       }

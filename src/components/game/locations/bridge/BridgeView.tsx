@@ -1,7 +1,7 @@
-import { useGameSession } from "../../../context/GameSessionContext";
+import { useGameSession } from "../../../../context/GameSessionContext";
 import "./BridgeView.css";
-import bridgeImage from "../../../assets/bridgeView.png";
-import captainAlyia from "../../../assets/alyia.png";
+import bridgeImage from "../../../../assets/bridgeView.png";
+import captainAlyia from "../../../../assets/alyia.png";
 
 export function BridgeView() {
   const { dialogues, advanceDialogue } = useGameSession();
