@@ -10,7 +10,7 @@ interface TerminalProps {
 
 export function Terminal({ onInit }: TerminalProps) {
   const { user } = useAuth();
-  const { startGameSequence, handleGameCommand, isActive: gameActive } = useGameSession();
+  const { startGameSequence, handleGameCommand, isActive: gameActive, state } = useGameSession();
 
   const sessionRef = useRef({
     gameActive,
@@ -42,12 +42,15 @@ export function Terminal({ onInit }: TerminalProps) {
   const [busy, setBusy] = useState(!engine.hasBooted());
   const [booting, setBooting] = useState(!engine.hasBooted());
   const [showGlitch, setShowGlitch] = useState(false);
+  const visitedSurfaceRef = useRef(false);
+  const obtainedSampleRef = useRef(false);
+  const validatedSampleRef = useRef(false);
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const timersRef = useRef<number[]>([]);
 
-  const promptLabel = "user@entropy-edge:~$";
-  const dynamicPrompt = user ? `${user.name}@entropy-edge:~$` : promptLabel;
+  const [promptLabel, setPromptLabel] = useState(engine.prompt());
+  const dynamicPrompt = promptLabel;
 
   useEffect(() => {
     const selection = window.getSelection();
@@ -56,6 +59,24 @@ export function Terminal({ onInit }: TerminalProps) {
       endRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [history]);
+
+  useEffect(() => {
+    if (!sessionRef.current.gameActive) return;
+    if (state.currentLocation === "SURFACE") {
+      visitedSurfaceRef.current = true;
+    }
+    const hasSample =
+      (state.inventory?.length ?? 0) > 0 ||
+      (state.batches ?? []).some(b => (b.ores?.length ?? 0) > 0);
+    if (hasSample) obtainedSampleRef.current = true;
+    const hasAnalyzed = (state.inventory ?? []).some(o => (o.status ?? "raw") === "analyzed");
+    if (hasAnalyzed) validatedSampleRef.current = true;
+    engineRef.current?.updateMissionProgress({
+      visitedSurface: visitedSurfaceRef.current,
+      obtainedSample: obtainedSampleRef.current,
+      validatedSample: validatedSampleRef.current,
+    });
+  }, [state]);
 
   useEffect(() => {
     if (engine.hasBooted()) {
@@ -124,6 +145,11 @@ export function Terminal({ onInit }: TerminalProps) {
       if (result.entries.length > 0) {
         appendEntries(result.entries);
       }
+      if ((result as any).newPrompt) {
+        setPromptLabel((result as any).newPrompt);
+      } else {
+        setPromptLabel(engine.prompt());
+      }
     } catch (error) {
       console.error(error);
       appendEntries([ { command, output: "command failed to execute." } ]);
@@ -138,6 +164,20 @@ export function Terminal({ onInit }: TerminalProps) {
     historyIndexRef.current = null;
   }
 
+  function commonPrefix(strings: string[]) {
+    if (strings.length === 0) return "";
+    let prefix = strings[0];
+    for (const s of strings.slice(1)) {
+      let i = 0;
+      while (i < prefix.length && i < s.length && prefix[i] === s[i]) {
+        i += 1;
+      }
+      prefix = prefix.slice(0, i);
+      if (!prefix) break;
+    }
+    return prefix;
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -146,6 +186,26 @@ export function Terminal({ onInit }: TerminalProps) {
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     const log = commandLogRef.current;
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const completions = engineRef.current?.complete(input) || [];
+      const basePrefix = input.includes(" ")
+        ? input.slice(0, input.lastIndexOf(" ") + 1)
+        : "";
+      if (completions.length === 0) return;
+      if (completions.length === 1) {
+        const suggestion = completions[0];
+        const needsTrailing = suggestion.endsWith("/") ? "" : " ";
+        setInput(basePrefix + suggestion + needsTrailing);
+        return;
+      }
+      const prefix = commonPrefix(completions);
+      const currentFragment = input.slice(basePrefix.length);
+      if (prefix && prefix.length > currentFragment.length) {
+        setInput(basePrefix + prefix);
+      }
+      return;
+    }
     if (event.key === "ArrowUp") {
       event.preventDefault();
       if (log.length === 0) return;

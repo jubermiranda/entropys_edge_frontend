@@ -15,6 +15,7 @@ export function SurfaceMining({ onComplete, result }: SurfaceMiningProps) {
     "[SURFACE] link estabelecido.",
     "[SYS] perfuratriz aquecendo...",
   ]);
+  const [readyForClose, setReadyForClose] = useState(false);
 
   const pushLog = (text: string) => {
     setLogs(prev => [ ...prev.slice(-6), text ]);
@@ -41,10 +42,23 @@ export function SurfaceMining({ onComplete, result }: SurfaceMiningProps) {
           setPhase("failure");
           pushLog("[WARN] Veio vazio. Nenhuma amostra coletada.");
         }
+        setReadyForClose(true);
       }
     }, 90);
     return () => window.clearInterval(timer);
   }, [onComplete, result]);
+
+  useEffect(() => {
+    if (!readyForClose) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        onComplete();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onComplete, readyForClose]);
 
   return (
     <div className="mining-overlay">

@@ -49,9 +49,7 @@ const initialDialogues: Record<LocationName, string[]> = {
   ],
   SURFACE: [
     "Olha só quem desceu da torre de marfim! Bem-vindo à lama, Imediato. Cuidado onde pisa.",
-    "Estamos correndo contra o relógio. Essa tempestade magnética vai fritar meus drones em breve, mas os sensores sísmicos estão gritando que tem coisa boa aqui.",
-    "Meus rapazes estão exaustos, preciso de alguém com reflexos rápidos para coordenar a broca. Quer fazer as honras? vamos ver o que a gente desenterra.",
-    "Se acharmos algo que não brilhe verde-radioativo, pegue o código do pacote e corra pro Dr. Dinbours. Boa sorte na subida!",
+    "Estamos correndo contra o relógio. Essa tempestade magnética vai fritar meus drones em breve.",
   ],
 };
 
@@ -62,6 +60,14 @@ function cloneDialogues() {
     SURFACE: [ ...initialDialogues.SURFACE ],
   };
 }
+
+const defaultLine = (location: LocationName, hasBatch: boolean): string[] => {
+  if (location === "LAB" && hasBatch) {
+    return [ "Parece que você tem amostras novas pra mim. Destrave o lote pra eu poder começar as análises." ];
+  }
+  const first = initialDialogues[location]?.[0];
+  return first ? [ first ] : [];
+};
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function GameSessionProvider({ children }: { children: React.ReactNode }) {
@@ -128,16 +134,13 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       if (newState.currentLocation && newState.currentLocation !== prevLocation) {
         setDialogues(prev => ({
           ...prev,
-          [prevLocation]: [ ...(initialDialogues[prevLocation] ?? []) ],
+          [prevLocation]: defaultLine(prevLocation, false),
         }));
       }
       setState(prev => ({ ...prev, ...newState }));
     }
     if (pendingState.currentLocation === "LAB" && hasPendingBatch && !hadPrompt) {
-      setDialogues(prev => ({
-        ...prev,
-        LAB: [ "Parece que você tem amostras novas pra mim. Destrave o lote pra eu poder começar as análises." ],
-      }));
+      setDialogues(prev => ({ ...prev, LAB: defaultLine("LAB", true) }));
     }
     if (result.pendingLocation && result.pendingLocation !== prevLocation) {
       setTransitioningTo(result.pendingLocation);
@@ -158,8 +161,11 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       setInspectView({ id: payload.id });
     }
     if (result.action?.type === "auto_process") {
-      // NPC dialog when starting processing a new batch
       processingCompleteRef.current = false;
+      setDialogues(prev => ({
+        ...prev,
+        LAB: [ "Ok, vou processar as amostras deste lote e aviso quando estiver pronto para analisar." ],
+      }));
       const delay = result.action.payload.delayMs;
       clearProcessTimer();
       const timerId = window.setTimeout(async () => {
@@ -169,7 +175,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
           setState(prev => ({ ...prev, inventory: nextState.inventory }));
           labBatchPromptRef.current = false;
           if (!processingCompleteRef.current) {
-            setDialogues(prev => ({ ...prev, LAB: [ "Terminei de processar as amostras que você trouxe. Pode analisar." ] }));
+            setDialogues(prev => ({ ...prev, LAB: [ "Terminei de processar o lote. As amostras estão prontas para análise." ] }));
             processingCompleteRef.current = true;
           }
         } catch (err) {
@@ -246,8 +252,10 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       const updatedDialogues =
         prevLocation === target
           ? prev.dialogues
-          : { ...prev.dialogues, [prevLocation]: [ ...(initialDialogues[prevLocation] ?? []) ] };
-      return { ...prev, currentLocation: target, dialogues: updatedDialogues };
+          : { ...prev.dialogues, [prevLocation]: defaultLine(prevLocation, false) };
+      const hasBatch = (prev.batches ?? []).some(b => b.ores.length > 0);
+      const targetReset = { ...updatedDialogues, [target]: defaultLine(target, target === "LAB" && hasBatch) };
+      return { ...prev, currentLocation: target, dialogues: targetReset };
     });
     engineRef.current?.mergeState({ currentLocation: target });
     setTransitioningTo(undefined);

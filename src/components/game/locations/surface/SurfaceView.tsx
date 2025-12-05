@@ -9,7 +9,7 @@ export function SurfaceView() {
   const activeBatch = state.batches?.[state.batches.length - 1];
   const defaultLine = hasBatches
     ? `Temos um batch em andamento (${activeBatch?.key || "sem chave"}). Garanta mais amostras promissoras e envie ao laboratório.`
-    : "Nada de novo no inventário. Mas ei, se estiver entediado olhando para as estrelas, que tal coordenar uma extração manual? Os sensores sísmicos estão agitados, sinto que vamos achar algo se você der a ordem.";
+    : "Nada de novo no inventário. Mas se estiver entediado olhando para as estrelas, que tal coordenar uma extração manual? Os sensores sísmicos estão agitados, sinto que vamos achar algo se você der a ordem.";
 
   const queue = dialogues.SURFACE ?? [];
   const hasQueue = queue.length > 0;

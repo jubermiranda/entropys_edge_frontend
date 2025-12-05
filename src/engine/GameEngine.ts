@@ -64,6 +64,22 @@ export class GameEngine {
     }
   }
 
+  private handleLoad(args: string[]): CommandResult {
+    const target = (args[0] || "").toLowerCase().replace(/\.sys$/, "");
+    if (target === "markov") {
+      if (this.state.analysisModuleLoaded) {
+        return { success: true, terminalOutput: "[SYS] módulo markov já está carregado." };
+      }
+      this.state = { ...this.state, analysisModuleLoaded: true };
+      return {
+        success: true,
+        terminalOutput: "[SYS] módulo markov carregado do mainframe.",
+        newState: { analysisModuleLoaded: true },
+      };
+    }
+    return { success: false, terminalOutput: "[SYS] falha ao carregar módulo markov." };
+  }
+
   private handleHelp(): CommandResult {
     return {
       success: true,
@@ -72,11 +88,12 @@ export class GameEngine {
         "  help                     show this help",
         "  status                   show current location",
         "  goto [bridge|surface|lab]",
-        "  mine                     iniciar perfuração (somente surface)",
+        "  mine                     iniciar perfuração (surface)",
         "  batch status             mostrar batch atual (surface)",
-        "  unpack <key>             liberar batch no laboratório",
-        "  inventory [--show]       listar inventário do lab",
-        "  load <module>            carregar módulo do mainframe",
+        "  unpack <key>             liberar batch (lab)",
+        "  inventory [--show]       listar inventário (lab)",
+        "  load markov              carrega o módulo de markov do mainframe",
+        ...(this.state.analysisModuleLoaded ? [ "  analyze <code>           analisar minério processed no lab" ] : []),
       ].join("\n"),
     };
   }

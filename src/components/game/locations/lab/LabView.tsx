@@ -5,15 +5,27 @@ import scientistDinbours from "../../../../assets/scientist_dinbours_d.png";
 
 export function LabView() {
   const { state, dialogues, advanceDialogue } = useGameSession();
-  const hasBatches = (state.batches ?? []).length > 0;
+  const batches = state.batches ?? [];
+  const inventory = state.inventory ?? [];
+  const hasProcessing = inventory.some(o => (o.status ?? "raw") === "processing");
+  const hasAnalyzed = inventory.some(o => (o.status ?? "raw") === "analyzed");
+  const hasProcessed = inventory.some(o => (o.status ?? "raw") === "processed");
+  const hasBatches = batches.some(b => (b.ores?.length ?? 0) > 0);
 
-  const defaultLine = hasBatches
-    ? "Temos amostras no sistema. Inspecione o inventário ou volte à superfície para coletar mais."
-    : "Parece que não temos nenhuma amostra ainda pra começarmos. Vá à superfície falar com a comandante!";
+  let defaultLine =
+    "Quem deixou a porta aberta? Ah... é você. Não toque em nada, estou calibrando o espectrômetro.";
+  if (hasProcessing) {
+    defaultLine = "Processando as amostras do lote. Te aviso quando estiver pronto para analisar.";
+  } else if (hasAnalyzed || hasProcessed) {
+    defaultLine = "Amostras disponíveis no inventário. Use 'inventory --show' ou 'analyze <id>'.";
+  } else if (hasBatches) {
+    defaultLine = "Parece que você tem amostras novas pra mim. Destrave o lote pra eu poder começar as análises.";
+  }
 
   const queue = dialogues.LAB ?? [];
-  const hasQueue = queue.length > 0;
-  const currentLine = hasQueue ? queue[0] : defaultLine;
+  const stickyLine = queue.length === 1 ? queue[0] : undefined;
+  const hasQueue = queue.length > 1;
+  const currentLine = stickyLine ?? (queue.length > 0 ? queue[0] : defaultLine);
 
   return (
     <div className="lab-view" style={{ backgroundImage: `url(${labImage})` }}>
