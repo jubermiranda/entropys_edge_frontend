@@ -104,6 +104,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     engineRef.current = engine;
     const newState = await engine.startNewGame();
     setState(newState);
+    setInspectView(undefined);
     setIsActive(true);
     setShowWarp(true);
     setShowGame(false);
@@ -198,6 +199,7 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setShowGame(false);
     setIsActive(false);
     engineRef.current = null;
+    setInspectView(undefined);
     setState(initialGameState());
   };
 
@@ -258,6 +260,9 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
       return { ...prev, currentLocation: target, dialogues: targetReset };
     });
     engineRef.current?.mergeState({ currentLocation: target });
+    if (target !== "LAB") {
+      setInspectView(undefined);
+    }
     setTransitioningTo(undefined);
   };
 

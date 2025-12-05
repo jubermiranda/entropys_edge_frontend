@@ -119,6 +119,7 @@ export class TerminalEngine {
       "inventory",
       "load",
       "analyze",
+      "ignite",
       "ls",
       "cd",
       "cat",

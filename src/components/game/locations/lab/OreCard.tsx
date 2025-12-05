@@ -5,9 +5,10 @@ import type { OreSummary } from "../../../../engine/models/entities";
 
 interface OreCardProps {
   ore: OreSummary;
+  onClick?: () => void;
 }
 
-const OreCard: React.FC<OreCardProps> = ({ ore }) => {
+const OreCard: React.FC<OreCardProps> = ({ ore, onClick }) => {
   const getStatusStyles = (status: OreSummary["status"]) => {
     switch (status) {
       case "raw":
@@ -64,13 +65,8 @@ const OreCard: React.FC<OreCardProps> = ({ ore }) => {
     backgroundColor: getStatusStyles(ore.status).borderColor, // Use border color for tag bg
   };
 
-  const handleClick = () => {
-    console.log(`Card clicked: ${ore.id}`);
-    // Future: implement action on click, e.g., open ore details
-  };
-
   return (
-    <div style={cardStyle} onClick={handleClick} className="ore-card">
+    <div style={cardStyle} onClick={onClick} className="ore-card">
       <div style={nameStyle}>{ore.name || ore.id}</div>
       <div style={statusTagStyle}>
         {ore.status === "processing" ? (

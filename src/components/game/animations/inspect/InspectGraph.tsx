@@ -238,6 +238,17 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
     });
   }, [graphData.matrix]);
 
+  const startAbsorption = useMemo(() => {
+    if (!probabilityMatrix || probabilityMatrix.length === 0 || absorbingOrder.length === 0) return null;
+    const startRowIdx = Math.max(transientOrder.findIndex(idx => idx === 0), 0);
+    const row = probabilityMatrix[startRowIdx] || probabilityMatrix[0];
+    if (!row) return null;
+    return absorbingOrder.map((absIdx, cIdx) => ({
+      label: formatLabel(absIdx, fuelSet, wasteSet),
+      value: Number((row[cIdx] ?? 0).toFixed(3)),
+    }));
+  }, [probabilityMatrix, absorbingOrder, fuelSet, wasteSet, transientOrder]);
+
   return (
     <div className="inspect-wrapper">
       <div className="inspect-panel">
@@ -279,29 +290,53 @@ export function InspectGraph({ sampleId, onClose }: InspectGraphProps) {
               </div>
               {activeTab === "absorption" && (
                 probabilityMatrix && absorbingOrder.length > 0 ? (
-                  <table className="meta-table">
-                    <thead>
-                      <tr>
-                        <th>Transiente</th>
-                        {absorbingOrder.map(idx => (
-                          <th key={idx}>{formatLabel(idx, fuelSet, wasteSet)}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {probabilityMatrix.map((row, rIdx) => {
-                        const transientIdx = transientOrder[rIdx] ?? rIdx;
-                        return (
-                          <tr key={rIdx}>
-                            <td>{formatLabel(transientIdx, fuelSet, wasteSet)}</td>
-                            {absorbingOrder.map((absIdx, cIdx) => (
-                              <td key={`${rIdx}-${absIdx}`}>{(row[cIdx] ?? 0).toFixed(3)}</td>
-                            ))}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                  <>
+                    {startAbsorption && (
+                      <div className="abs-summary" style={{ marginBottom: 8 }}>
+                        <div className="meta-sub">Prob. de absorção a partir do estado inicial</div>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                          {startAbsorption.map(entry => (
+                            <span
+                              key={entry.label}
+                              style={{
+                                padding: "4px 8px",
+                                borderRadius: 8,
+                                border: "1px solid rgba(148, 163, 184, 0.4)",
+                                background: "rgba(15, 23, 42, 0.6)",
+                                color: "#E2E8F0",
+                                fontSize: "0.85rem",
+                              }}
+                            >
+                              {entry.label}: {(entry.value * 100).toFixed(1)}%
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <table className="meta-table">
+                      <thead>
+                        <tr>
+                          <th>Transiente</th>
+                          {absorbingOrder.map(idx => (
+                            <th key={idx}>{formatLabel(idx, fuelSet, wasteSet)}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {probabilityMatrix.map((row, rIdx) => {
+                          const transientIdx = transientOrder[rIdx] ?? rIdx;
+                          return (
+                            <tr key={rIdx}>
+                              <td>{formatLabel(transientIdx, fuelSet, wasteSet)}</td>
+                              {absorbingOrder.map((absIdx, cIdx) => (
+                                <td key={`${rIdx}-${absIdx}`}>{(row[cIdx] ?? 0).toFixed(3)}</td>
+                              ))}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </>
                 ) : (
                   <div className="meta-sub">Execute analyze para gerar a matriz.</div>
                 )

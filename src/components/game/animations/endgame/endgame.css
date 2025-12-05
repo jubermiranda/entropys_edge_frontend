@@ -32,14 +32,21 @@
 }
 
 .endgame-card {
-  width: min(900px, 100%);
-  background: radial-gradient(circle at 50% 20%, rgba(124, 58, 237, 0.16), rgba(5, 9, 20, 0.92));
+  width: min(960px, 100%);
+  background:
+    radial-gradient(circle at 30% 10%, rgba(34, 211, 238, 0.18), transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(124, 58, 237, 0.14), transparent 42%),
+    linear-gradient(145deg, rgba(5, 10, 18, 0.92), rgba(8, 12, 26, 0.94));
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 0 30px rgba(124, 58, 237, 0.3), inset 0 0 30px rgba(34, 211, 238, 0.08);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow:
+    0 0 30px rgba(34, 211, 238, 0.25),
+    0 0 45px rgba(124, 58, 237, 0.2),
+    inset 0 0 30px rgba(34, 211, 238, 0.08);
   position: relative;
   overflow: hidden;
+  backdrop-filter: blur(4px);
 }
 
 .endgame-header {
@@ -101,6 +108,69 @@
 
 .endgame-logs div:last-child {
   color: var(--color-accent);
+}
+
+.endgame-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.endgame-rings .ring {
+  position: absolute;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  border-radius: 50%;
+  animation: pulse 6s ease-in-out infinite;
+  filter: blur(0.5px);
+}
+
+.ring-1 {
+  width: 140%;
+  height: 140%;
+  top: -20%;
+  left: -20%;
+}
+
+.ring-2 {
+  width: 110%;
+  height: 110%;
+  top: -5%;
+  left: -5%;
+  animation-delay: 1.2s;
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+.ring-3 {
+  width: 90%;
+  height: 90%;
+  top: 5%;
+  left: 5%;
+  animation-delay: 2.4s;
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+.endgame-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 20%, rgba(124, 58, 237, 0.18) 45%, rgba(34, 211, 238, 0.28) 55%, rgba(255, 255, 255, 0) 80%);
+  mix-blend-mode: screen;
+  filter: blur(12px);
+  animation: sweep-glow 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.endgame-sparks {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.35) 0, transparent 24%),
+    radial-gradient(circle at 80% 60%, rgba(124, 58, 237, 0.35) 0, transparent 26%),
+    radial-gradient(circle at 40% 80%, rgba(34, 211, 238, 0.3) 0, transparent 22%);
+  opacity: 0.4;
+  mix-blend-mode: screen;
+  animation: sparks-flicker 5s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .endgame-metrics {
@@ -169,8 +239,11 @@
 }
 
 .endgame-card.success {
-  border-color: rgba(34, 211, 238, 0.6);
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.2), inset 0 0 20px rgba(34, 211, 238, 0.12);
+  border-color: rgba(34, 211, 238, 0.65);
+  box-shadow:
+    0 0 30px rgba(34, 211, 238, 0.25),
+    0 0 70px rgba(124, 58, 237, 0.2),
+    inset 0 0 24px rgba(34, 211, 238, 0.18);
 }
 
 .endgame-card.danger {
@@ -265,6 +338,20 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes sweep-glow {
+  0% { transform: translateX(-40%); opacity: 0.2; }
+  35% { opacity: 0.55; }
+  50% { transform: translateX(10%); opacity: 0.45; }
+  80% { opacity: 0.2; }
+  100% { transform: translateX(40%); opacity: 0.05; }
+}
+
+@keyframes sparks-flicker {
+  0%, 100% { opacity: 0.25; filter: blur(10px); }
+  40% { opacity: 0.55; filter: blur(6px); }
+  60% { opacity: 0.42; filter: blur(8px); }
 }
 
 @keyframes shake {

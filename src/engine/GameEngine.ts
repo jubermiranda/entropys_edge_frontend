@@ -1,14 +1,17 @@
 import type { CommandResult } from "./models/Commands";
 import { initialGameState, type GameState, type LocationName } from "./models/GameState";
 import { analyzeOre, fetchInventory, fetchInventoryItem, mapInventoryToSummaries, processOre, unpackBatch } from "../api/lab";
-import { gotoLocation, mine, startGame } from "../api/game";
+import { gotoLocation, ignite, mine, startGame } from "../api/game";
 import type { BatchEntry, BatchSummary, OreSummary } from "./models/entities";
 
 export class GameEngine {
   private state: GameState;
+  private analyzedIds: Set<string>;
 
   constructor(initial?: Partial<GameState>) {
     this.state = { ...initialGameState(), ...initial };
+    const analyzed = (initial?.inventory || []).filter(o => o.status === "analyzed").map(o => o.id);
+    this.analyzedIds = new Set(analyzed);
   }
 
   getState() {
@@ -17,6 +20,11 @@ export class GameEngine {
 
   mergeState(partial: Partial<GameState>) {
     this.state = { ...this.state, ...partial };
+    if (partial.inventory) {
+      partial.inventory.forEach(o => {
+        if (o.status === "analyzed") this.analyzedIds.add(o.id);
+      });
+    }
   }
 
   async startNewGame(): Promise<GameState> {
@@ -28,8 +36,11 @@ export class GameEngine {
   async processAllOres(): Promise<GameState> {
     if (!this.state.gameId) return this.state;
     const response = await processOre(this.state.gameId, "*");
-    const ores = mapInventoryToSummaries({ inventory: response.inventory });
-    this.state = { ...this.state, inventory: ores };
+    const fetched = mapInventoryToSummaries({ inventory: response.inventory });
+    const merged = fetched.map(o =>
+      this.analyzedIds.has(o.id) ? { ...o, status: "analyzed" as const } : o
+    );
+    this.state = { ...this.state, inventory: merged };
     return this.state;
   }
 
@@ -58,7 +69,7 @@ export class GameEngine {
       case "LAB":
         return this.handleLab(lower, args);
       case "BRIDGE":
-        return this.handleBridge();
+        return this.handleBridge(lower, args);
       default:
         return { success: false, terminalOutput: "local inválido" };
     }
@@ -94,6 +105,7 @@ export class GameEngine {
         "  inventory [--show]       listar inventário (lab)",
         "  load markov              carrega o módulo de markov do mainframe",
         ...(this.state.analysisModuleLoaded ? [ "  analyze <code>           analisar minério processed no lab" ] : []),
+        "  ignite <code>            ativar ignição com amostra (bridge)",
       ].join("\n"),
     };
   }
@@ -240,6 +252,7 @@ export class GameEngine {
         return { success: false, terminalOutput: "[LAB] amostra precisa estar em estado processed para analisar." };
       }
       if (alreadyAnalyzed || status === "analyzed") {
+        this.analyzedIds.add(target);
         const updatedInventory = this.state.inventory.map(o =>
           o.id === target ? { ...o, status: "analyzed" } : o
         );
@@ -253,6 +266,7 @@ export class GameEngine {
       }
       try {
         const response = await analyzeOre(this.state.gameId!, target);
+        this.analyzedIds.add(target);
         const updatedInventory = this.state.inventory.map(o =>
           o.id === target ? { ...o, status: "analyzed" } : o
         );
@@ -275,29 +289,84 @@ export class GameEngine {
   private async handleInventory(args: string[]): Promise<CommandResult> {
     try {
       const payload = await fetchInventory(this.state.gameId!);
-      const ores = mapInventoryToSummaries(payload);
-      this.state = { ...this.state, inventory: ores };
+      const fetched = mapInventoryToSummaries(payload);
+      const merged = fetched.map(o =>
+        this.analyzedIds.has(o.id) ? { ...o, status: "analyzed" as const } : o
+      );
+      this.state = { ...this.state, inventory: merged };
       if (args.includes("--show")) {
         return {
           success: true,
-          newState: { viewMode: "INVENTORY_OVERLAY", viewData: ores },
+          newState: { viewMode: "INVENTORY_OVERLAY", viewData: merged },
         };
       }
       const lines = [
         "inventory",
-        ...ores.map(o => `  ${o.name ?? o.id} - ${o.status}`),
+        ...merged.map(o => `  ${o.name ?? o.id} - ${o.status}`),
       ];
-      if (ores.length === 0) {
+      if (merged.length === 0) {
         lines.push("  inventário vazio.");
       }
-      return { success: true, terminalOutput: lines.join("\n"), newState: { inventory: ores } };
+      return { success: true, terminalOutput: lines.join("\n"), newState: { inventory: merged } };
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "[LAB] não foi possível ler inventário.";
       return { success: false, terminalOutput: message };
     }
   }
 
-  private handleBridge(): CommandResult {
+  private async handleBridge(cmd: string, args: string[]): Promise<CommandResult> {
+    if (cmd === "ignite") {
+      const target = args[0];
+      if (!target) {
+        return { success: false, terminalOutput: "uso: ignite <code>" };
+      }
+      // Two-step confirmation: first call stores the target, second identical call confirms.
+      if (this.state.pendingAuthorizationId && this.state.pendingAuthorizationId === target) {
+        this.state = { ...this.state, pendingAuthorizationId: undefined };
+      } else {
+        this.state = { ...this.state, pendingAuthorizationId: target };
+        return {
+          success: true,
+          terminalOutput: `[BRIDGE] confirmar ignição de ${target}? repita: ignite ${target}`,
+          newState: { pendingAuthorizationId: target },
+        };
+      }
+      // Debug/shortcut payloads to force outcomes without backend validation
+      if (target === "ore_42") {
+        return {
+          success: true,
+          terminalOutput: `[BRIDGE] ignição simulada com ${target}. Reator estabilizado!`,
+          outcome: "win",
+          newState: { pendingAuthorizationId: undefined },
+        };
+      }
+      if (target === "ore_43") {
+        return {
+          success: true,
+          terminalOutput: `[BRIDGE] ignição simulada com ${target}. Reator em overload!`,
+          outcome: "lose",
+          newState: { pendingAuthorizationId: undefined },
+        };
+      }
+      try {
+        const res = await ignite(this.state.gameId!, target);
+        const lines: string[] = [ `[BRIDGE] sequência de ignição iniciada para ${target}.` ];
+        if (typeof res.fuel_probability === "number") {
+          lines.push(`  prob. combustível estável: ${(res.fuel_probability * 100).toFixed(1)}%`);
+        }
+        if (typeof res.waste_probability === "number") {
+          lines.push(`  prob. instabilidade: ${(res.waste_probability * 100).toFixed(1)}%`);
+        }
+        return {
+          success: true,
+          terminalOutput: lines.join("\n"),
+          outcome: res.outcome,
+        };
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "[BRIDGE] ignição falhou.";
+        return { success: false, terminalOutput: message };
+      }
+    }
     return { success: false, terminalOutput: "[BRIDGE] comando não reconhecido." };
   }
 }

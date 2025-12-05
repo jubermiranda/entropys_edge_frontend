@@ -25,6 +25,7 @@ export function GameView() {
     analyzingSample,
     inspectView,
     setInspectView,
+    handleGameCommand,
     transitioningTo,
     commitLocation,
     completeEndgame,
@@ -40,6 +41,13 @@ export function GameView() {
     navigate("/home");
   };
 
+  const handleInspectClose = () => {
+    if ((state.viewData as any)?.returnToInventory) {
+      setViewMode("INVENTORY_OVERLAY", state.inventory);
+    }
+    setInspectView(undefined);
+  };
+
   const renderLocation = () => {
     switch (state.currentLocation) {
       case "BRIDGE":
@@ -51,7 +59,7 @@ export function GameView() {
           <InspectGraph
             key={inspectView.id}
             sampleId={inspectView.id}
-            onClose={() => setInspectView(undefined)}
+            onClose={handleInspectClose}
           />
         ) : (
           <LabView />
@@ -68,6 +76,10 @@ export function GameView() {
         <InventoryOverlay
           ores={state.inventory}
           onClose={() => setViewMode("DEFAULT", undefined)}
+          onAnalyze={(oreId) => {
+            setViewMode("DEFAULT", { returnToInventory: true });
+            void handleGameCommand(`analyze ${oreId}`);
+          }}
         />
       )}
       {endgameDeciding && pendingOutcome && (

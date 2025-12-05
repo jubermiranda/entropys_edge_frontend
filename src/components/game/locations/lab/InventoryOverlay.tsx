@@ -68,9 +68,10 @@ const subtitleStyle: React.CSSProperties = {
 interface InventoryOverlayProps {
   ores: OreSummary[];
   onClose: () => void;
+  onAnalyze: (oreId: string) => void;
 }
 
-const InventoryOverlay: React.FC<InventoryOverlayProps> = ({ ores, onClose }) => {
+const InventoryOverlay: React.FC<InventoryOverlayProps> = ({ ores, onClose, onAnalyze }) => {
   return (
     <div style={overlayStyle}>
       <div style={contentStyle}>
@@ -81,7 +82,13 @@ const InventoryOverlay: React.FC<InventoryOverlayProps> = ({ ores, onClose }) =>
           {ores.length === 0 ? (
             <p style={{ color: "#E2E8F0", textAlign: "center", gridColumn: "1 / -1" }}>Nenhum minério armazenado.</p>
           ) : (
-            ores.map((ore) => <OreCard key={ore.id} ore={ore} />)
+            ores.map((ore) => (
+              <OreCard
+                key={ore.id}
+                ore={ore}
+                onClick={() => onAnalyze(ore.id)}
+              />
+            ))
           )}
         </div>
       </div>
