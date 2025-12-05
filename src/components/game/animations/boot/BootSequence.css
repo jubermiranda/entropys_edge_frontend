@@ -1,0 +1,78 @@
+.boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.12), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(34, 211, 238, 0.12), transparent 50%),
+    #05070d;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.boot-grid {
+  position: absolute;
+  inset: 0;
+  background-size: 32px 32px, 6px 6px;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.boot-noise {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mix-blend-mode: soft-light;
+  opacity: 0.35;
+  animation: boot-noise 1s steps(4) infinite;
+  pointer-events: none;
+}
+
+.boot-card {
+  width: min(680px, 90vw);
+  background: linear-gradient(145deg, rgba(10, 14, 24, 0.95), rgba(5, 8, 14, 0.9));
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  border-radius: 12px;
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.15), 0 0 64px rgba(124, 58, 237, 0.15);
+  overflow: hidden;
+}
+
+.boot-header {
+  padding: 14px 16px;
+  font-family: "Space Grotesk", monospace;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: #e0e7ff;
+  border-bottom: 1px solid rgba(124, 58, 237, 0.25);
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.2), rgba(34, 211, 238, 0.12));
+  text-transform: uppercase;
+}
+
+.boot-body {
+  padding: 14px 16px 18px;
+  font-family: "Space Grotesk", monospace;
+  color: #cbd5e1;
+  font-size: 14px;
+  min-height: 200px;
+}
+
+.boot-line {
+  margin-bottom: 6px;
+  color: #a5b4fc;
+}
+
+.boot-line:last-child {
+  color: #f8fafc;
+}
+
+@keyframes boot-noise {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(2px, -1px, 0); }
+  50% { transform: translate3d(-1px, 2px, 0); }
+  75% { transform: translate3d(1px, 1px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}

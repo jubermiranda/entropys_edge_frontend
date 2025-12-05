@@ -8,11 +8,24 @@ import { Terminal } from "../terminal/Terminal";
 import { Bell, User as UserIcon } from "lucide-react";
 import { WarpLoader } from "../game/animations/warploader/WarpLoader";
 import { GameView } from "../game/GameView";
+import { BootSequence } from "../game/animations/boot/BootSequence";
+import { DoomOverlay } from "../game/overlays/DoomOverlay";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { unreadCount, refresh } = useNotifications();
-  const { isActive: gameActive, showWarp, showGame, completeGameSequence, endgameDeciding, endgameOutcome } =
+  const {
+    isActive: gameActive,
+    showBoot,
+    showWarp,
+    showGame,
+    showDoom,
+    completeBootSequence,
+    completeGameSequence,
+    closeDoom,
+    endgameDeciding,
+    endgameOutcome,
+  } =
     useGameSession();
   const navigate = useNavigate();
   const [terminalCollapsed, setTerminalCollapsed] = useState(false);
@@ -67,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell">
+      {showDoom && <DoomOverlay onClose={() => closeDoom()} />}
       {!showGame && (
         <header className="top-bar">
           <button className="logo logo-button" onClick={goHome}>
@@ -137,7 +151,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </>
         )}
       </div>
-      {showWarp && <WarpLoader onComplete={handleWarpComplete} />}
+      {showBoot && <BootSequence onComplete={() => completeBootSequence()} />}
+      {showWarp && !showBoot && <WarpLoader onComplete={handleWarpComplete} />}
     </div>
   );
 }

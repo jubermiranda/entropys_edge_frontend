@@ -11,7 +11,6 @@ import { SurfaceMining } from "./animations/mining/SurfaceMining";
 import { InspectGraph } from "./animations/inspect/InspectGraph";
 import { LocationTransition } from "./animations/transition/LocationTransition";
 import InventoryOverlay from "./locations/lab/InventoryOverlay";
-import type { OreSummary } from "../../engine/models/entities";
 import { LabAnalyze } from "./animations/analyze/LabAnalyze";
 
 export function GameView() {
@@ -42,7 +41,8 @@ export function GameView() {
   };
 
   const handleInspectClose = () => {
-    if ((state.viewData as any)?.returnToInventory) {
+    const viewData = state.viewData as { returnToInventory?: boolean } | undefined;
+    if (viewData?.returnToInventory) {
       setViewMode("INVENTORY_OVERLAY", state.inventory);
     }
     setInspectView(undefined);

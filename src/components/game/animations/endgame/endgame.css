@@ -150,29 +150,6 @@
   border-color: rgba(16, 185, 129, 0.2);
 }
 
-.endgame-sweep {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 20%, rgba(124, 58, 237, 0.18) 45%, rgba(34, 211, 238, 0.28) 55%, rgba(255, 255, 255, 0) 80%);
-  mix-blend-mode: screen;
-  filter: blur(12px);
-  animation: sweep-glow 6s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.endgame-sparks {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.35) 0, transparent 24%),
-    radial-gradient(circle at 80% 60%, rgba(124, 58, 237, 0.35) 0, transparent 26%),
-    radial-gradient(circle at 40% 80%, rgba(34, 211, 238, 0.3) 0, transparent 22%);
-  opacity: 0.4;
-  mix-blend-mode: screen;
-  animation: sparks-flicker 5s ease-in-out infinite;
-  pointer-events: none;
-}
-
 .endgame-metrics {
   margin-top: 16px;
   display: grid;
@@ -338,20 +315,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-@keyframes sweep-glow {
-  0% { transform: translateX(-40%); opacity: 0.2; }
-  35% { opacity: 0.55; }
-  50% { transform: translateX(10%); opacity: 0.45; }
-  80% { opacity: 0.2; }
-  100% { transform: translateX(40%); opacity: 0.05; }
-}
-
-@keyframes sparks-flicker {
-  0%, 100% { opacity: 0.25; filter: blur(10px); }
-  40% { opacity: 0.55; filter: blur(6px); }
-  60% { opacity: 0.42; filter: blur(8px); }
 }
 
 @keyframes shake {

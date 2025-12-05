@@ -6,8 +6,10 @@ import type { CommandResult } from "../engine/models/Commands";
 interface GameSessionContextValue {
   state: GameState;
   isActive: boolean;
+  showBoot: boolean;
   showWarp: boolean;
   showGame: boolean;
+  showDoom: boolean;
   endgameDeciding: boolean;
   endgameOutcome?: "win" | "lose";
   pendingOutcome?: "win" | "lose";
@@ -18,8 +20,11 @@ interface GameSessionContextValue {
   transitioningTo?: LocationName;
   resetEndgame: () => void;
   startGameSequence: () => Promise<void>;
+  completeBootSequence: () => void;
   completeGameSequence: () => void;
   completeEndgame: () => void;
+  openDoom: () => void;
+  closeDoom: () => void;
   advanceDialogue: (location: LocationName) => void;
   startMining: () => void;
   completeMining: () => void;
@@ -74,8 +79,10 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const engineRef = useRef<GameEngine | null>(null);
   const [state, setState] = useState<GameState>(initialGameState());
   const [isActive, setIsActive] = useState(false);
+  const [showBoot, setShowBoot] = useState(false);
   const [showWarp, setShowWarp] = useState(false);
   const [showGame, setShowGame] = useState(false);
+  const [showDoom, setShowDoom] = useState(false);
   const [endgameOutcome, setEndgameOutcome] = useState<"win" | "lose" | undefined>(undefined);
   const [endgameDeciding, setEndgameDeciding] = useState(false);
   const [pendingOutcome, setPendingOutcome] = useState<"win" | "lose" | undefined>(undefined);
@@ -106,13 +113,19 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setState(newState);
     setInspectView(undefined);
     setIsActive(true);
-    setShowWarp(true);
+    setShowBoot(true);
+    setShowWarp(false);
     setShowGame(false);
     setEndgameOutcome(undefined);
     setPendingOutcome(undefined);
     setEndgameDeciding(false);
     setDialogues(cloneDialogues());
     setMiningActive(false);
+  };
+
+  const completeBootSequence = () => {
+    setShowBoot(false);
+    setShowWarp(true);
   };
 
   const handleGameCommand = async (input: string): Promise<CommandResult> => {
@@ -197,6 +210,8 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setPendingOutcome(undefined);
     setEndgameDeciding(false);
     setShowGame(false);
+    setShowBoot(false);
+    setShowWarp(false);
     setIsActive(false);
     engineRef.current = null;
     setInspectView(undefined);
@@ -211,6 +226,9 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     setShowWarp(false);
     setShowGame(true);
   };
+
+  const openDoom = () => setShowDoom(true);
+  const closeDoom = () => setShowDoom(false);
 
   const completeEndgame = () => {
     if (pendingOutcome) {
@@ -274,8 +292,10 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
   const value: GameSessionContextValue = {
     state,
     isActive,
+    showBoot,
     showWarp,
     showGame,
+    showDoom,
     endgameDeciding,
     endgameOutcome,
     pendingOutcome,
@@ -286,8 +306,11 @@ export function GameSessionProvider({ children }: { children: React.ReactNode })
     transitioningTo,
     resetEndgame,
     startGameSequence,
+    completeBootSequence,
     completeGameSequence,
     completeEndgame,
+    openDoom,
+    closeDoom,
     advanceDialogue,
     startMining,
     completeMining,

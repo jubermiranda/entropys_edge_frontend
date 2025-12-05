@@ -10,15 +10,16 @@ interface TerminalProps {
 
 export function Terminal({ onInit }: TerminalProps) {
   const { user } = useAuth();
-  const { startGameSequence, handleGameCommand, isActive: gameActive, state } = useGameSession();
+  const { startGameSequence, handleGameCommand, isActive: gameActive, state, openDoom } = useGameSession();
 
   const sessionRef = useRef({
     gameActive,
     startGameSequence,
     handleGameCommand,
     user,
+    openDoom,
   });
-  sessionRef.current = { gameActive, startGameSequence, handleGameCommand, user };
+  sessionRef.current = { gameActive, startGameSequence, handleGameCommand, user, openDoom };
 
   const engineRef = useRef<TerminalEngine | null>(null);
   if (!engineRef.current) {
@@ -31,6 +32,9 @@ export function Terminal({ onInit }: TerminalProps) {
       handleGameCommand: (input: string) => sessionRef.current.handleGameCommand(input),
       getUserName: () => sessionRef.current.user?.name || "operator",
       triggerGlitch: () => setShowGlitch(true),
+      openDoom: () => {
+        sessionRef.current.openDoom?.();
+      },
     });
   }
 
@@ -129,6 +133,15 @@ export function Terminal({ onInit }: TerminalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [booting, busy]);
 
+  useEffect(() => {
+    if (!gameActive) {
+      engine.stopMusic();
+    }
+    return () => {
+      engine.stopMusic();
+    };
+  }, [gameActive, engine]);
+
   async function runCommand(value: string) {
     const command = value.trim();
     if (!command) return;
@@ -160,8 +173,16 @@ export function Terminal({ onInit }: TerminalProps) {
   }
 
   function appendEntries(entries: TerminalEntry[]) {
-    setHistory(prev => [ ...prev, ...entries ]);
     historyIndexRef.current = null;
+    const timers: number[] = [];
+    entries.forEach(entry => {
+      const delay = entry.delay ?? 0;
+      const timerId = window.setTimeout(() => {
+        setHistory(prev => [ ...prev, { ...entry, delay: undefined } ]);
+      }, delay);
+      timers.push(timerId);
+    });
+    timersRef.current.push(...timers);
   }
 
   function commonPrefix(strings: string[]) {

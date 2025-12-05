@@ -48,6 +48,14 @@ export class GameEngine {
     const raw = rawInput.trim();
     if (!raw) return { success: false };
 
+    if (raw === "__skynet_overload__") {
+      return {
+        success: true,
+        terminalOutput: "[SYS] AI override detectado. Núcleo entrando em colapso...",
+        outcome: "lose",
+      };
+    }
+
     const [name, ...args] = raw.split(/\s+/);
     const lower = name.toLowerCase();
 

@@ -10,8 +10,6 @@ export function GameWin({ onExit }: { onExit: () => void }) {
           <div className="ring ring-2" />
           <div className="ring ring-3" />
         </div>
-        <div className="endgame-sweep" />
-        <div className="endgame-sparks" />
         <div className="endgame-header">
           <div>
             <h2 className="text-3xl font-display text-white flex items-center gap-2">

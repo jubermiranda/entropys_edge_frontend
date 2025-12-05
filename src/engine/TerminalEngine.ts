@@ -13,6 +13,7 @@ export interface TerminalEngineDeps {
   handleGameCommand: (input: string) => CommandResult | Promise<CommandResult>;
   getUserName?: () => string | undefined;
   triggerGlitch?: () => void;
+  openDoom?: () => void;
 }
 
 export interface TerminalHandleResult {
@@ -26,7 +27,7 @@ export interface BootLog {
   ok?: boolean;
 }
 
-let sharedBooted = false;
+let sharedBooted = true;
 
 type FsNodeType = "dir" | "file";
 
@@ -43,6 +44,7 @@ export class TerminalEngine {
   private currentPath: string[];
   private currentUser: string;
   private musicPlayer?: HTMLAudioElement;
+  private currentTrack?: string;
   private missionProgress = { visitedSurface: false, obtainedSample: false, validatedSample: false };
 
   constructor(deps: TerminalEngineDeps) {
@@ -174,22 +176,45 @@ export class TerminalEngine {
       return { entries: [] };
     }
 
+    if (lower === "load doom" || lower === "load doom.wad") {
+      this.deps.openDoom?.();
+      return { entries: [ { command, output: "[SYS] Loading DOOM module... press ESC to quit." } ] };
+    }
+
     if (lower === "load help") {
       return { entries: [ { command, output: "[?]" } ] };
     }
 
-    if (lower === "load music" || lower === "load music.m3u") {
+    if (lower.startsWith("load music")) {
+      const target = lower.split(" ")[1] || "music";
+      const trackMap: Record<string, { url: string; label: string }> = {
+        music: { url: "/Legends.mp3", label: "Legends.mp3" },
+        "music.m3u": { url: "/Legends.mp3", label: "Legends.mp3" },
+        music1: { url: "/music1.mp3", label: "music1.mp3" },
+        "music1.mp3": { url: "/music1.mp3", label: "music1.mp3" },
+        music2: { url: "/music2.flac", label: "music2.flac" },
+        "music2.flac": { url: "/music2.flac", label: "music2.flac" },
+      };
+      const track = trackMap[target];
+      if (!track) {
+        return { entries: [ { command, output: "[SYS] módulo de áudio não encontrado." } ] };
+      }
       if (typeof Audio === "undefined") {
         return { entries: [ { command, output: "[SYS] audio subsystem indisponível." } ] };
       }
-      if (!this.musicPlayer) {
-        this.musicPlayer = new Audio("/Legends.mp3");
+      // Troca de faixa: pausa anterior e cria um novo player se for trilha diferente
+      if (this.musicPlayer && this.currentTrack && this.currentTrack !== track.url) {
+        try { this.musicPlayer.pause(); } catch { /* ignore */ }
+      }
+      if (!this.musicPlayer || this.currentTrack !== track.url) {
+        this.musicPlayer = new Audio(track.url);
         this.musicPlayer.loop = true;
         this.musicPlayer.volume = 0.55;
+        this.currentTrack = track.url;
       }
       if (this.musicPlayer.paused) {
         void this.musicPlayer.play().catch(() => {});
-        return { entries: [ { command, output: "[SYS] streaming Legends.mp3" } ] };
+        return { entries: [ { command, output: `[SYS] streaming ${track.label}` } ] };
       } else {
         this.musicPlayer.pause();
         return { entries: [ { command, output: "[SYS] música pausada" } ] };
@@ -412,9 +437,11 @@ export class TerminalEngine {
                   name: "modules",
                   type: "dir",
                   children: [
-                    { name: "readme.txt", type: "file", content: "load <item>" },
+                    { name: "readme.txt", type: "file", content: "load <item>\nmodules: markov.sys, music1.mp3, music2.flac, skynet.bin, hal9000.cfg, doom.wad" },
                     { name: "markov.sys", type: "file", content: "Módulo estocástico legado. Carregue com 'load markov'." },
-                    { name: "music.m3u", type: "file", content: "Playlist vazia. Em breve: audio pipeline." },
+                    { name: "music.m3u", type: "file", content: "Playlist:\n- music1.mp3\n- music2.flac" },
+                    { name: "music1.mp3", type: "file", content: "stream://music1.mp3" },
+                    { name: "music2.flac", type: "file", content: "stream://music2.flac" },
                     { name: "skynet.bin", type: "file", content: "�ELF�\u0002\u0001\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0002\u0000\u0003\u0000\u0001\u0000\u0000\u0000@�\u0000\u0000\u0000\u0000\u0000\u0000" },
                     { name: "hal9000.cfg", type: "file", content: "HEURISTICALLY PROGRAMMED ALGORITHM v9000. Requer carga manual." },
                     { name: "doom.wad", type: "file", content: "Phobos anomaly. Não abra sem BFG." },
@@ -563,6 +590,17 @@ Baixa prioridade:
     const node = this.getNode(path);
     if (node && node.type === "file") {
       node.content = this.readmeContent();
+    }
+  }
+
+  stopMusic() {
+    if (this.musicPlayer) {
+      try {
+        this.musicPlayer.pause();
+        this.musicPlayer.currentTime = 0;
+      } catch {
+        // ignore
+      }
     }
   }
 }
